@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens from DESIGN.md.
+ * Tailwind's default colour and radius scales are switched off so only
+ * the agreed palette and shapes can be used (bg-sceptre, rounded-sm, ...).
+ */
+@theme {
+  /* ---------- Colours ---------- */
+  --color-*: initial;
+  --color-ink: #231815; /* Java Brown: body text and headings */
+  --color-soil: #4a2e27; /* Potting Soil: logo, header button, secondary text */
+  --color-sceptre: #4d0e12; /* Sceptre Red: primary actions, links, focus */
+  --color-cerulean: #a5bcd6; /* matched tags, awning stripe A */
+  --color-cerulean-deep: #97aec9; /* awning stripe B */
+  --color-cerulean-mist: #e1e9f3; /* selected / current card */
+  --color-wood: #f5efc6; /* Transparent Yellow: highlight surfaces */
+  --color-wood-soft: #faf4dc; /* filter panel, sheets */
+  --color-page: #f8f6ef; /* page background (never pure white) */
+  --color-card: #fffefa; /* cards, inputs */
+  --color-hairline: #e6e0ce; /* card borders, dividers */
+  --color-on-dark: #ffffff; /* text on Sceptre / Java blocks only */
+
+  /* ---------- Radii: square by default, 2px for small controls ---------- */
+  --radius-*: initial;
+  --radius-none: 0px;
+  --radius-sm: 2px;
+
+  /* ---------- Spacing: named steps (p-md, gap-lg, ...) ----------
+   * Tailwind's numeric scale (p-4 = 16px) still works; these names map
+   * to DESIGN.md's 4 / 8 / 16 / 24 / 32 / 48 scale. */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+  --spacing-target: 44px; /* minimum click target: min-h-target, min-w-target */
+
+  /* ---------- Type ---------- */
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+
+  --text-display: 2.25rem;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.01em;
+  --text-display--font-weight: 700;
+
+  --text-post-title: 1.75rem;
+  --text-post-title--line-height: 1.25;
+  --text-post-title--font-weight: 700;
+
+  --text-title: 1.125rem;
+  --text-title--line-height: 1.35;
+  --text-title--font-weight: 700;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.4;
+  --text-label--font-weight: 600;
+
+  /* Readable measure (~70 characters) */
+  --container-measure: 70ch;
+  --container-site: 75rem; /* ~1200px max content width */
+}
+
+@layer base {
+  html {
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%; /* respect the browser's text-size setting */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    text-align: left;
+  }
+
+  /* Visible focus on everything: 3px Sceptre Red, 2px offset. */
+  :focus-visible {
+    outline: 3px solid var(--color-sceptre);
+    outline-offset: 2px;
+  }
+
+  a {
+    color: var(--color-sceptre);
+    text-decoration-line: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* The awning: vertical cerulean fabric panels, about 60px wide. */
+  .awning {
+    background-color: var(--color-cerulean);
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--color-cerulean) 0 60px,
+      var(--color-cerulean-deep) 60px 120px
+    );
+  }
+
+  /* Row of semicircle scallops hanging under the awning, with a soft shadow. */
+  .awning-scallops {
+    height: 30px;
+    background-image:
+      radial-gradient(circle at 30px 0, var(--color-cerulean) 29.5px, transparent 30px),
+      radial-gradient(circle at 90px 0, var(--color-cerulean-deep) 29.5px, transparent 30px);
+    background-size: 120px 30px;
+    background-repeat: repeat-x;
+    filter: drop-shadow(0 4px 4px rgb(35 24 21 / 0.18));
+  }
+
+  /* High contrast or reduced motion: the awning becomes a flat cerulean band. */
+  @media (prefers-contrast: more), (prefers-reduced-motion: reduce) {
+    .awning {
+      background-image: none;
+    }
+    .awning-scallops {
+      display: none;
+    }
+  }
+}
