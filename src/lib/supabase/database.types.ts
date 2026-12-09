@@ -266,17 +266,20 @@ export type Database = {
         Row: {
           community_id: string
           joined_at: string
+          last_seen_at: string
           profile_id: string
         }
         ComputedFields: never
         Insert: {
           community_id: string
           joined_at?: string
+          last_seen_at?: string
           profile_id: string
         }
         Update: {
           community_id?: string
           joined_at?: string
+          last_seen_at?: string
           profile_id?: string
         }
         Relationships: [
@@ -345,6 +348,7 @@ export type Database = {
           id: string
           is_anonymous: boolean
           is_hidden: boolean
+          screenshot_alt: string | null
           screenshot_url: string | null
           status: Database["public"]["Enums"]["post_status"]
           title: string
@@ -364,6 +368,7 @@ export type Database = {
           id?: string
           is_anonymous?: boolean
           is_hidden?: boolean
+          screenshot_alt?: string | null
           screenshot_url?: string | null
           status?: Database["public"]["Enums"]["post_status"]
           title: string
@@ -382,6 +387,7 @@ export type Database = {
           id?: string
           is_anonymous?: boolean
           is_hidden?: boolean
+          screenshot_alt?: string | null
           screenshot_url?: string | null
           status?: Database["public"]["Enums"]["post_status"]
           title?: string
@@ -802,8 +808,10 @@ export type Database = {
           id: string | null
           is_anonymous: boolean | null
           is_mine: boolean | null
+          screenshot_alt: string | null
           screenshot_url: string | null
           status: Database["public"]["Enums"]["post_status"] | null
+          tag_ids: string[] | null
           title: string | null
           type: Database["public"]["Enums"]["post_type"] | null
           updated_at: string | null
