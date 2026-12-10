@@ -7,7 +7,7 @@ import { getUserId } from "@/lib/auth";
 import { getAllTags, getCommunities, type MemberRole } from "@/lib/data";
 import { discoverHref } from "@/lib/discover";
 import { fullDate, plural, timeAgo } from "@/lib/format";
-import { RoleBadge, StatusBadge } from "@/components/posts/badges";
+import { RoleBadge } from "@/components/posts/badges";
 import { SaveButton } from "@/components/posts/save-button";
 import { UpvoteButton } from "@/components/posts/upvote-button";
 import { CommentForm, OpenReplyLink } from "@/components/post-page/comment-form";
@@ -16,6 +16,7 @@ import { BackToResults } from "@/components/post-page/back-to-results";
 import { ConfirmDelete } from "@/components/post-page/confirm-delete";
 import { ReportButton } from "@/components/post-page/report-button";
 import { StatusToggle } from "@/components/post-page/status-toggle";
+import { LiveStatusBadge } from "@/components/post-page/live-status-badge";
 import { ViewCounter } from "@/components/post-page/view-counter";
 import { deletePost } from "@/app/actions/posts";
 import { Avatar } from "@/components/ui/avatar";
@@ -164,7 +165,7 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
 
       <article aria-labelledby="post-title">
         <div className="flex flex-wrap items-center gap-sm">
-          <StatusBadge status={status} />
+          <LiveStatusBadge status={status} />
           {post.type && post.type !== "question" ? (
             <span className="text-meta text-soil">{post.type === "discussion" ? "Discussion" : "Feature request"}</span>
           ) : null}

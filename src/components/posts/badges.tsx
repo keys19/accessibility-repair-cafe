@@ -2,10 +2,10 @@ import { ROLE_LABELS } from "@/lib/format";
 import { IconCheck } from "@/components/ui/icons";
 
 /** "✓ Solved" is a filled Java block; "Open" is a soft tint with a hollow dot. Never colour alone. */
-export function StatusBadge({ status }: { status: "open" | "solved" }) {
+export function StatusBadge({ status, drawn }: { status: "open" | "solved"; drawn?: boolean }) {
   return status === "solved" ? (
     <span className="inline-flex items-center gap-xs rounded-sm bg-ink px-sm py-[2px] text-label text-on-dark">
-      <IconCheck size={14} />
+      <IconCheck size={14} className={drawn ? "cg-draw" : undefined} />
       Solved
     </span>
   ) : (

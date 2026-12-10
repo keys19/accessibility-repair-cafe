@@ -167,7 +167,7 @@ export function HeaderClient({ user }: { user: HeaderUser | null }) {
         </div>
 
         {/* Mobile menu panel */}
-        <div id={menuId} hidden={!menuOpen} className="border-t border-hairline bg-card text-ink xl:hidden">
+        <div id={menuId} hidden={!menuOpen} className="cg-arrive border-t border-hairline bg-card text-ink xl:hidden">
           <div className="mx-auto flex max-w-site flex-col gap-md px-md py-lg sm:px-lg">
             <SearchForm id={mobileSearchId} />
             <nav aria-label="Main">
