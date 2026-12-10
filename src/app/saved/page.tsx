@@ -162,7 +162,7 @@ export default async function SavedPage({ searchParams }: PageProps<"/saved">) {
             extraParams={{ folder: extra.folder }}
             defaultSort="saved"
             statuses={STATUS_OPTIONS.filter((o) => o.value !== "needs")}
-            showLabel={(n) => `Show ${plural(n, "item")}`}
+            itemNoun="item"
             prepend={
               <fieldset className="border-t border-hairline pt-md">
                 <legend className="float-left mb-sm w-full font-semibold">Show</legend>

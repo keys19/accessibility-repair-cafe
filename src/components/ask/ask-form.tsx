@@ -112,7 +112,7 @@ export function AskForm({
 
       <Step n={3}>
         <TagPicker
-          legend="What helps you? (optional)"
+          legend="Who else might have this problem? (optional)"
           hint="This helps people who've been through the same thing find your question. Only pick what you're comfortable sharing."
           tags={ofKind("need")}
           selected={selected}

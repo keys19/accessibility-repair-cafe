@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { PostCardData } from "@/lib/data";
 import { plural, timeAgo } from "@/lib/format";
 import { Avatar } from "@/components/ui/avatar";
-import { IconBook, IconChat, IconCheck } from "@/components/ui/icons";
+import { IconBook, IconChat, IconCheck, IconClock } from "@/components/ui/icons";
 import { RoleBadge, StatusBadge, TagChip } from "./badges";
 import { SaveButton } from "./save-button";
 import { UpvoteButton } from "./upvote-button";
@@ -43,8 +43,10 @@ export function PostCard({
               </Link>
             </>
           ) : null}
-          <span aria-hidden="true">·</span>
-          <span>{timeAgo(post.updatedAt)}</span>
+          <span className="ml-xs inline-flex items-center gap-xs">
+            <IconClock size={14} />
+            {timeAgo(post.updatedAt)}
+          </span>
         </p>
         <div className="relative z-10 -mr-sm flex shrink-0 items-center gap-xs">
           <StatusBadge status={post.status} />

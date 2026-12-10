@@ -1,5 +1,6 @@
 "use server";
 
+import { capitalFirst } from "@/lib/format";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -100,7 +101,7 @@ export async function setFolderMembership(savedItemId: string, folderId: string,
 export async function createFolder(name: string, addSavedItemId?: string | null): Promise<ActionResult<{ id: string; name: string }>> {
   const userId = await getUserId();
   if (!userId) return { ok: false, message: SIGNED_OUT };
-  const clean = name.trim();
+  const clean = capitalFirst(name.trim());
   if (!clean) return { ok: false, message: "Type a name for the folder first, like “Banking help”." };
   if (clean.length > 60) return { ok: false, message: "Folder names can be up to 60 characters. Try a shorter name." };
   const supabase = await createClient();

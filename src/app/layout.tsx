@@ -16,7 +16,7 @@ const atkinson = Atkinson_Hyperlegible_Next({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Common Ground", template: "%s · Common Ground" },
+  title: { default: "Common Ground", template: "%s – Common Ground" },
   description:
     "A peer-help forum for fixing everyday tech, from people who've already fixed the same thing.",
 };

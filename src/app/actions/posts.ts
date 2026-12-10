@@ -1,5 +1,6 @@
 "use server";
 
+import { capitalFirst } from "@/lib/format";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -282,11 +283,11 @@ export async function createTag(
 ): Promise<ActionResult<{ id: string; name: string; kind: string; parent_id: string | null }>> {
   const userId = await getUserId();
   if (!userId) return { ok: false, message: SIGNED_OUT };
-  const clean = name.replace(/\s+/g, " ").trim();
+  const clean = capitalFirst(name.replace(/\s+/g, " ").trim());
   if (clean.length < 2 || clean.length > 60) return { ok: false, message: "Tag names need 2 to 60 characters, like “Galaxy A54”." };
   const supabase = await createClient();
   const { data: existing } = await supabase.from("tags").select("id, name, kind, parent_id").eq("kind", kind).ilike("name", clean).maybeSingle();
-  if (existing) return { ok: true, data: existing };
+  if (existing) return { ok: true, data: { ...existing, name: capitalFirst(existing.name) } };
   const { data, error } = await supabase.from("tags").insert({ name: clean, kind }).select("id, name, kind, parent_id").single();
   if (error || !data) return { ok: false, message: "We couldn't add that tag. Please try again." };
   revalidatePath("/discover");

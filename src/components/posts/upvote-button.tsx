@@ -13,7 +13,7 @@ const on = "bg-[color-mix(in_srgb,var(--cg-sceptre)_10%,transparent)] text-scept
 
 /**
  * A small inline vote: ↑ 3. It changes the moment you press it and quietly
- * puts itself back if saving fails. On a fix it reads "Worked for me · 3".
+ * puts itself back if saving fails. On a fix it reads "Worked for me | 3", with a thin line, not a character.
  */
 export function UpvoteButton({
   itemType,
@@ -46,10 +46,10 @@ export function UpvoteButton({
 
   const face = (
     <>
-      {worked ? <IconCheck size={16} /> : <IconUp size={16} />}
+      {worked ? (state.upvoted ? <IconCheck size={16} /> : null) : <IconUp size={16} />}
       {worked ? <span>Worked for me</span> : null}
-      {worked ? <span aria-hidden="true">·</span> : null}
-      <span key={state.count} className="cg-arrive inline-block min-w-[1ch]">
+      {/* On a fix, a thin line keeps the count apart from the words */}
+      <span key={state.count} className={`cg-arrive inline-block min-w-[1ch] ${worked ? "ml-xs border-l border-current/30 pl-sm" : ""}`}>
         {state.count}
       </span>
     </>

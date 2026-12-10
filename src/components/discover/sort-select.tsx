@@ -13,7 +13,7 @@ export function SortSelect({
   tags,
   options = SORTS,
   action = "/discover",
-  defaultSort = "upvoted",
+  defaultSort = "updated",
   extra = {},
 }: {
   filters: Filters;
@@ -29,7 +29,7 @@ export function SortSelect({
       <label htmlFor="sort-by" className="shrink-0 font-semibold">
         Sort by
       </label>
-      <select id="sort-by" name="sort" defaultValue={filters.sort} className={`${input} w-auto min-w-0 flex-1 sm:flex-none`}>
+      <select id="sort-by" name="sort" defaultValue={filters.sort} className={`${input.replace("w-full", "")} min-w-0 flex-1 sm:w-56 sm:flex-none`}>
         {options.map((s) => (
           <option key={s.value} value={s.value}>
             {s.label}

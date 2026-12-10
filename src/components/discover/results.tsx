@@ -150,7 +150,7 @@ export async function DiscoverResults({
           </ul>
           {pageCount > 1 ? (
             <p className="text-meta text-soil">
-              Page {page} of {pageCount} · posts {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)} of {total}
+              Page {page} of {pageCount}, showing posts {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)} of {total}
             </p>
           ) : null}
           <Pagination page={page} pageCount={pageCount} href={(p) => discoverHref({ ...filters, page: p })} />
@@ -216,7 +216,9 @@ function EmptyState({ filters, candidates, tags }: { filters: Filters; candidate
               <Link href={s.href} className="font-semibold">
                 {s.label}
               </Link>{" "}
-              · {plural(s.count, "post")} {s.detail}
+              <span className="text-soil">
+                ({plural(s.count, "post")} {s.detail})
+              </span>
             </li>
           ))}
         </ul>

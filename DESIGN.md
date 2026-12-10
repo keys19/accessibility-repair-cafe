@@ -29,9 +29,9 @@ typography:
     lineHeight: 1.25
   section:
     fontFamily: "'Atkinson Hyperlegible Next', system-ui, sans-serif"
-    fontSize: "1.25rem"
+    fontSize: "1.5rem"
     fontWeight: 700
-    lineHeight: 1.4
+    lineHeight: 1.3
   title:
     fontFamily: "'Atkinson Hyperlegible Next', system-ui, sans-serif"
     fontSize: "1.125rem"
@@ -186,7 +186,8 @@ One family: **Atkinson Hyperlegible Next** (Google Fonts), designed by the Brail
 |---|---|---|---|---|
 | Display | 36 / 1.15 | 700 | Java | Page titles: "Discover", "Groups" |
 | Post title | 28 / 1.25 | 700 | Java | A post's own title (balanced wrapping) |
-| Section | 20 / 1.4 | 700 | Java | "3 replies", "How it works" |
+| Section | 24 / 1.3 | 700 | Java | "3 replies", "How it works", "About you" |
+| Rail heading | 18 / 1.45 | 700 | Java | Side-column headings: "Your groups", "Your interests" |
 | Title | 18 / 1.45 | 600 | Java | Row titles in lists |
 | Body | 16 / 1.6 | 400 | Java | Everything people read in sentences |
 | Meta | 14 / 1.45 | 400 | Soil | Times, counts, "6 views", tab descriptions |

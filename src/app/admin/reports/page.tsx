@@ -110,7 +110,7 @@ export default async function AdminReportsPage({ searchParams }: PageProps<"/adm
                   {item ? (
                     <>
                       <p className="mt-xs text-meta text-soil">
-                        By {author} · <time dateTime={item.created_at}>{fullDate(item.created_at)}</time>
+                        By {author} on <time dateTime={item.created_at}>{fullDate(item.created_at)}</time>
                       </p>
                       <blockquote className="mt-sm max-h-60 overflow-auto border-l-4 border-hairline pl-md whitespace-pre-line">
                         {item.body || "(No text)"}

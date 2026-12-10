@@ -7,7 +7,7 @@ export function AppliedInputs({
   filters,
   tags,
   omit = [],
-  defaultSort = "upvoted",
+  defaultSort = "updated",
   extra = {},
 }: {
   filters: Filters;

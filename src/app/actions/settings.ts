@@ -53,39 +53,44 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
   if (!name || name.length > 50) {
     return { status: "error", message: "Your name needs 1 to 50 characters.", fields: { display_name: "Enter a name others will see, up to 50 characters." }, values: { display_name: name } };
   }
-  const roles = formData.getAll("role").map(String).filter((r): r is (typeof ROLES)[number] => (ROLES as readonly string[]).includes(r));
 
   const supabase = await createClient();
   const { error } = await supabase.from("profiles").update({ display_name: name }).eq("id", userId);
   if (error) return { status: "error", message: "Your name didn't save. Please try again.", values: { display_name: name } };
 
-  const { data: current } = await supabase.from("profile_roles").select("role").eq("profile_id", userId);
-  const have = new Set((current ?? []).map((r) => r.role));
-  const remove = [...have].filter((r) => !roles.includes(r));
-  const add = roles.filter((r) => !have.has(r));
-  if (remove.length) await supabase.from("profile_roles").delete().eq("profile_id", userId).in("role", remove);
-  if (add.length) await supabase.from("profile_roles").insert(add.map((role) => ({ profile_id: userId, role })));
-
   revalidatePath("/", "layout");
-  return { status: "success", message: "Your profile is saved." };
+  return { status: "success", message: "Your name is saved." };
 }
 
-export async function updateInterests(_prev: FormState, formData: FormData): Promise<FormState> {
+export type ToggleResult = { ok: true } | { ok: false; message: string };
+
+/** "How you take part": saves one tick as soon as it's pressed. */
+export async function setRole(role: string, on: boolean): Promise<ToggleResult> {
   const userId = await getUserId();
-  if (!userId) return { status: "error", message: "You need to be signed in to change your interests." };
-  const wanted = new Set(formData.getAll("tag").map(String).filter((t) => /^[0-9a-f-]{36}$/i.test(t)));
+  if (!userId) return { ok: false, message: "You've been signed out. Sign in again, then try again." };
+  if (!(ROLES as readonly string[]).includes(role)) return { ok: false, message: "That choice didn't save. Reload the page and try again." };
   const supabase = await createClient();
-  const { data: current } = await supabase.from("tag_follows").select("tag_id").eq("profile_id", userId);
-  const have = new Set((current ?? []).map((r) => r.tag_id));
-  const remove = [...have].filter((t) => !wanted.has(t));
-  const add = [...wanted].filter((t) => !have.has(t));
-  if (remove.length) await supabase.from("tag_follows").delete().eq("profile_id", userId).in("tag_id", remove);
-  if (add.length) {
-    const { error } = await supabase.from("tag_follows").insert(add.map((tag_id) => ({ profile_id: userId, tag_id })));
-    if (error) return { status: "error", message: "Your interests didn't save. Please try again." };
-  }
+  const r = role as (typeof ROLES)[number];
+  const { error } = on
+    ? await supabase.from("profile_roles").upsert({ profile_id: userId, role: r }, { onConflict: "profile_id,role", ignoreDuplicates: true })
+    : await supabase.from("profile_roles").delete().eq("profile_id", userId).eq("role", r);
+  if (error) return { ok: false, message: "That didn't save. Check your internet and try again." };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** "Your interests": saves one tick as soon as it's pressed. */
+export async function setInterest(tagId: string, on: boolean): Promise<ToggleResult> {
+  const userId = await getUserId();
+  if (!userId) return { ok: false, message: "You've been signed out. Sign in again, then try again." };
+  if (!/^[0-9a-f-]{36}$/i.test(tagId)) return { ok: false, message: "That choice didn't save. Reload the page and try again." };
+  const supabase = await createClient();
+  const { error } = on
+    ? await supabase.from("tag_follows").upsert({ profile_id: userId, tag_id: tagId }, { onConflict: "profile_id,tag_id", ignoreDuplicates: true })
+    : await supabase.from("tag_follows").delete().eq("profile_id", userId).eq("tag_id", tagId);
+  if (error) return { ok: false, message: "That didn't save. Check your internet and try again." };
   revalidatePath("/");
-  return { status: "success", message: "Your interests are saved. Recommendations on your home page will use them." };
+  return { ok: true };
 }
 
 /** First sign-in with Google: pick the name other people will see, then carry on. */

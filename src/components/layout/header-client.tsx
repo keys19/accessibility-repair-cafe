@@ -101,12 +101,12 @@ export function HeaderClient({ user }: { user: HeaderUser | null }) {
   return (
     <header className="relative z-30">
       <div className="awning">
-        <div className="mx-auto flex max-w-[96rem] flex-wrap items-center justify-between gap-x-md gap-y-sm px-md py-md sm:px-lg xl:gap-x-sm xl:px-lg">
+        <div className="mx-auto flex max-w-site flex-wrap items-center justify-between gap-x-md gap-y-sm px-md py-md sm:px-lg xl:gap-x-sm">
           <Link
             href="/"
-            className="mr-auto flex min-h-target items-center gap-sm text-title font-semibold text-awning-soil no-underline xl:mr-0 xl:text-[1.5rem]"
+            className="mr-auto flex min-h-target items-center gap-sm text-title font-semibold text-awning-soil no-underline xl:mr-0 xl:text-[1.25rem]"
           >
-            <span aria-hidden="true" className="block size-8 shrink-0 bg-awning-soil xl:size-10" />
+            <span aria-hidden="true" className="block size-8 shrink-0 bg-awning-soil" />
             Common Ground
           </Link>
 
@@ -120,7 +120,7 @@ export function HeaderClient({ user }: { user: HeaderUser | null }) {
             </ul>
           </nav>
 
-          <div className="hidden min-w-40 max-w-search flex-1 xl:flex">
+          <div className="hidden min-w-56 max-w-search flex-1 xl:flex">
             <SearchForm id={desktopSearchId} />
           </div>
 

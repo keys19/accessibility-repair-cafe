@@ -146,7 +146,7 @@ export default function HelpPage() {
 
       <div className="mt-xl grid gap-xl lg:grid-cols-[260px_minmax(0,1fr)]">
         <nav aria-labelledby="help-contents" className="self-start lg:sticky lg:top-lg">
-          <h2 id="help-contents" className="font-semibold">
+          <h2 id="help-contents" className="text-title font-bold">
             On this page
           </h2>
           <ul className="mt-sm flex flex-col">
@@ -170,7 +170,7 @@ export default function HelpPage() {
             </section>
           ))}
           <section aria-labelledby="stuck-title" className="rounded-sm bg-wood-soft px-lg py-md">
-            <h2 id="stuck-title" className="text-title">
+            <h2 id="stuck-title" className="text-title font-bold">
               Still stuck?
             </h2>
             <p className="mt-xs">

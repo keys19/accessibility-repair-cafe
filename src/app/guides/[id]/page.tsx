@@ -12,7 +12,7 @@ import { SaveButton } from "@/components/posts/save-button";
 import { UpvoteButton } from "@/components/posts/upvote-button";
 import { ConfirmDelete } from "@/components/post-page/confirm-delete";
 import { SuggestEdit } from "@/components/guides/suggest-edit";
-import { IconBook, IconCheck, IconClose, IconEdit } from "@/components/ui/icons";
+import { IconBook, IconCheck, IconClose, IconEdit, IconClock } from "@/components/ui/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { btn } from "@/components/ui/styles";
 
@@ -86,8 +86,8 @@ export default async function GuidePage({ params, searchParams }: PageProps<"/gu
         <p className="flex flex-wrap items-center gap-x-sm gap-y-xs text-label">
           <span className="font-semibold">By {guide.authorName}</span>
           <RoleBadge role={guide.authorRole} />
-          <span aria-hidden="true">·</span>
-          <span className="font-normal text-soil">
+          <span className="ml-xs inline-flex items-center gap-xs font-normal text-soil">
+            <IconClock size={14} />
             Updated <time dateTime={guide.updatedAt} title={fullDate(guide.updatedAt)}>{timeAgo(guide.updatedAt)}</time>
           </span>
         </p>

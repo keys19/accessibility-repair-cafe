@@ -39,12 +39,13 @@ export function TagPicker({
   const roots = tags.filter((t) => !t.parent_id || !tags.some((p) => p.id === t.parent_id));
   const childrenOf = (id: string) => tags.filter((t) => t.parent_id === id);
   const matches = (t: PickerTag) => !q || t.name.toLowerCase().includes(q);
-  const rows: { tag: PickerTag; depth: number }[] = [];
+  // Each parent travels with its own versions (Android phone → Android 14), so they never get split up
+  const blocks: { tag: PickerTag; kids: PickerTag[] }[] = [];
   for (const r of roots) {
     const kids = childrenOf(r.id).filter(matches);
-    if (matches(r) || kids.length) rows.push({ tag: r, depth: 0 });
-    for (const k of kids) rows.push({ tag: k, depth: 1 });
+    if (matches(r) || kids.length) blocks.push({ tag: r, kids });
   }
+  const found = blocks.reduce((n, b) => n + 1 + b.kids.length, 0);
 
   return (
     <fieldset aria-describedby={hint ? hintId : undefined}>
@@ -69,21 +70,26 @@ export function TagPicker({
               className={`${input} mt-sm`}
             />
             <p role="status" className="mt-xs text-meta text-soil">
-              {q ? (rows.length ? `${rows.length} found` : "Nothing found. You can add it below.") : ""}
+              {q ? (found ? `${found} found` : "Nothing found. You can add it below.") : ""}
             </p>
           </div>
         ) : null}
-        <div className="grid gap-x-lg sm:grid-cols-2">
-          {rows.map(({ tag, depth }) => (
-            <label key={tag.id} className={`flex min-h-target cursor-pointer items-center gap-md py-xs ${depth ? "pl-xl" : ""}`}>
-              <input
-                type="checkbox"
-                checked={selected.includes(tag.id)}
-                onChange={(e) => onToggle(tag.id, e.target.checked)}
-                className="size-5 shrink-0 accent-[var(--cg-sceptre)]"
-              />
-              <span className={selected.includes(tag.id) ? "font-semibold" : ""}>{tag.name}</span>
-            </label>
+        {/* Reads down the first column, then the second, in A to Z order */}
+        <div className="gap-x-lg sm:columns-2">
+          {blocks.map(({ tag, kids }) => (
+            <div key={tag.id} className="break-inside-avoid">
+              {[tag, ...kids].map((t, i) => (
+                <label key={t.id} className={`flex min-h-target cursor-pointer items-center gap-md py-xs ${i ? "pl-xl" : ""}`}>
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(t.id)}
+                    onChange={(e) => onToggle(t.id, e.target.checked)}
+                    className="size-5 shrink-0 accent-[var(--cg-sceptre)]"
+                  />
+                  <span className={selected.includes(t.id) ? "font-semibold" : ""}>{t.name}</span>
+                </label>
+              ))}
+            </div>
           ))}
         </div>
         {addKind ? (

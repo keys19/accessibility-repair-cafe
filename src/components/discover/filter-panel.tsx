@@ -1,5 +1,6 @@
 "use client";
 
+import { plural } from "@/lib/format";
 import Form from "next/form";
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -42,9 +43,9 @@ export function FilterPanel({
   filters,
   action = "/discover",
   title = "Filters",
-  showLabel = (n: number) => `Show ${posts(n)}`,
+  itemNoun,
   extraParams = {},
-  defaultSort = "upvoted",
+  defaultSort = "updated",
   statuses = STATUS_OPTIONS,
   prepend,
 }: {
@@ -53,7 +54,8 @@ export function FilterPanel({
   filters: Filters;
   action?: string;
   title?: string;
-  showLabel?: (n: number) => string;
+  /** What the Show button counts ("item" on Saved). A plain string: functions can't be passed from server pages. */
+  itemNoun?: string;
   extraParams?: Record<string, string>;
   defaultSort?: SortKey;
   statuses?: typeof STATUS_OPTIONS;
@@ -63,6 +65,10 @@ export function FilterPanel({
   const [hidden, setHidden] = useState<string[]>(filters.hide);
   const [status, setStatus] = useState(filters.status);
   const [hideChoice, setHideChoice] = useState("");
+  const hideQuery = hideChoice.trim().toLocaleLowerCase();
+  const hideMatches = hideQuery
+    ? tags.filter((t) => !hidden.includes(t.id) && t.name.toLocaleLowerCase().includes(hideQuery)).slice(0, 8)
+    : [];
   const [find, setFind] = useState("");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -289,41 +295,56 @@ export function FilterPanel({
           phone answers and not tablets.
         </p>
         <label htmlFor={hideId} className="mt-sm block font-semibold">
-          Tag to hide
+          Find a tag to hide
         </label>
-        <div className="mt-sm flex gap-sm">
-          <select
-            id={hideId}
-            value={hideChoice}
-            aria-describedby={`${hideId}-hint`}
-            onChange={(e) => setHideChoice(e.target.value)}
-            className={`${input} min-w-0 flex-1`}
-          >
-            <option value="">Choose a tag…</option>
-            {GROUPS.map((g) => {
-              const options = tags.filter((t) => t.kind === g.kind && !hidden.includes(t.id));
-              return options.length ? (
-                <optgroup key={g.kind} label={g.label}>
-                  {options.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null;
-            })}
-          </select>
-          <button
-            type="button"
-            className={btn.secondary}
-            onClick={() => {
-              if (hideChoice) setHidden((h) => (h.includes(hideChoice) ? h : [...h, hideChoice]));
-              setHideChoice("");
-            }}
-          >
-            Hide
-          </button>
-        </div>
+        <input
+          id={hideId}
+          type="search"
+          value={hideChoice}
+          aria-describedby={`${hideId}-hint ${hideId}-count`}
+          onChange={(e) => setHideChoice(e.target.value)}
+          onKeyDown={(e) => {
+            // Enter would send the whole filter form; here it hides the first match instead
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (hideMatches[0]) {
+                setHidden((h) => [...h, hideMatches[0].id]);
+                setHideChoice("");
+              }
+            }
+          }}
+          placeholder="Start typing, like Tablet"
+          autoComplete="off"
+          className={`${input} mt-sm`}
+        />
+        <p id={`${hideId}-count`} aria-live="polite" className="sr-only">
+          {hideChoice.trim() ? `${hideMatches.length} ${hideMatches.length === 1 ? "tag matches" : "tags match"}` : ""}
+        </p>
+        {hideChoice.trim() ? (
+          hideMatches.length ? (
+            <ul className="mt-xs flex flex-col" aria-label="Matching tags">
+              {hideMatches.map((t) => (
+                <li key={t.id}>
+                  <button
+                    type="button"
+                    className={`${btn.quiet} w-full justify-start text-left`}
+                    onClick={() => {
+                      setHidden((h) => (h.includes(t.id) ? h : [...h, t.id]));
+                      setHideChoice("");
+                      document.getElementById(hideId)?.focus();
+                    }}
+                  >
+                    <IconHide size={16} />
+                    <span className="flex-1">Hide {t.name}</span>
+                    <span className="text-meta font-normal text-soil">{GROUPS.find((g) => g.kind === t.kind)?.label}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-xs text-soil">No tags match &ldquo;{hideChoice.trim()}&rdquo;. Try a shorter word.</p>
+          )
+        ) : null}
         {hidden.length ? (
           <ul className="mt-sm flex flex-wrap gap-sm" aria-label="Hidden tags">
             {hidden.map((h) => {
@@ -373,7 +394,7 @@ export function FilterPanel({
             </Link>
           ) : null}
           <button type="submit" aria-disabled={submitting || undefined} className={`${btn.primary} flex-1`}>
-            {submitting ? "Finding posts…" : showLabel(matching)}
+            {submitting ? "Finding posts…" : itemNoun ? `Show ${plural(matching, itemNoun)}` : `Show ${posts(matching)}`}
           </button>
         </div>
       </div>
@@ -385,7 +406,7 @@ export function FilterPanel({
       {/* Phones and zoomed-in screens: a button opens the panel as a full-screen sheet */}
       <button ref={openButtonRef} type="button" onClick={() => setSheetOpen(true)} aria-haspopup="dialog" className={`${btn.secondary} lg:hidden`}>
         <IconFilter />
-        Filters{activeCount ? ` · ${activeCount} on` : ""}
+        Filters{activeCount ? ` (${activeCount} on)` : ""}
       </button>
 
       <div

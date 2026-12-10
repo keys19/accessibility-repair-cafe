@@ -5,7 +5,7 @@ import { deleteComment, markAsFix } from "@/app/actions/posts";
 import { RoleBadge } from "@/components/posts/badges";
 import { UpvoteButton } from "@/components/posts/upvote-button";
 import { Avatar } from "@/components/ui/avatar";
-import { IconCheck, IconChevron, IconReply } from "@/components/ui/icons";
+import { IconCheck, IconChevron, IconReply, IconClock } from "@/components/ui/icons";
 import { btn } from "@/components/ui/styles";
 import { useToast } from "@/components/ui/toast";
 import { focusWhenReady } from "@/lib/client/here";
@@ -81,12 +81,12 @@ function Comment({
         </Heading>
         <RoleBadge role={c.authorRole} />
         {c.isAsker ? <span className="rounded-sm bg-wood px-[6px] text-label text-ink">Asked this</span> : null}
-        <span aria-hidden="true" className="text-soil">
-          ·
+        <span className="ml-xs inline-flex items-center gap-xs text-meta text-soil">
+          <IconClock size={14} />
+          <time dateTime={c.createdAt} title={fullDate(c.createdAt)}>
+            {timeAgo(c.createdAt)}
+          </time>
         </span>
-        <time dateTime={c.createdAt} title={fullDate(c.createdAt)} className="text-meta text-soil">
-          {timeAgo(c.createdAt)}
-        </time>
       </div>
       {replyTo ? (
         <p className="text-meta text-soil">

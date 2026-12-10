@@ -8,7 +8,7 @@ import { plural } from "@/lib/format";
 import { joinGroup, leaveGroup } from "@/app/actions/groups";
 import { GroupForm } from "@/components/groups/group-form";
 import { PostCard, rowList } from "@/components/posts/post-card";
-import { IconPlus } from "@/components/ui/icons";
+import { IconCheck, IconPlus } from "@/components/ui/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { btn } from "@/components/ui/styles";
 
@@ -60,35 +60,33 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/gr
         <div className="flex flex-col gap-md">
           <h1 className="text-display">{group.name}</h1>
           {group.description ? <p className="max-w-measure">{group.description}</p> : null}
-          <p className="text-soil">
-            {group.type === "local" ? "Local group" : "Topic group"} · {plural(members ?? 0, "member")}
+          <p className="flex flex-wrap items-center gap-x-md gap-y-xs text-soil">
+            <span>
+              {group.type === "local" ? "Local group" : "Topic group"} with {plural(members ?? 0, "member")}
+            </span>
+            {isMember ? (
+              <span className="inline-flex items-center gap-xs rounded-sm bg-wood-soft px-sm py-[2px] text-label text-ink">
+                <IconCheck size={16} />
+                You&apos;re a member
+              </span>
+            ) : null}
           </p>
-          <div className="flex flex-wrap items-center gap-md">
-            {!profile ? (
-              <Link href={`/sign-in?next=/groups/${id}`} className={btn.primary}>
-                Sign in to join
-              </Link>
-            ) : isMember ? (
-              <>
-                <span className="font-semibold">
-                  <span aria-hidden="true">✓ </span>You&apos;re a member
-                </span>
-                <form action={leaveGroup.bind(null, id)}>
-                  <SubmitButton variant="secondary" pendingText="Leaving…">
-                    Leave group
-                  </SubmitButton>
-                </form>
-              </>
-            ) : (
-              <form action={joinGroup.bind(null, id)}>
-                <SubmitButton pendingText="Joining…">Join group</SubmitButton>
-              </form>
-            )}
-            <Link href={`/ask?group=${id}`} className={btn.secondary}>
-              <IconPlus size={16} />
-              Ask in this group
+          {!profile ? (
+            <Link href={`/sign-in?next=/groups/${id}`} className={`${btn.primary} self-start`}>
+              Sign in to join
             </Link>
-          </div>
+          ) : !isMember ? (
+            <form action={joinGroup.bind(null, id)}>
+              <SubmitButton pendingText="Joining…">Join group</SubmitButton>
+            </form>
+          ) : null}
+          <Link
+            href={`/ask?group=${id}`}
+            className={`${isMember ? btn.primary : btn.secondary} min-h-12 w-full text-title sm:w-auto sm:self-start sm:px-xl`}
+          >
+            <IconPlus size={20} />
+            Ask in this group
+          </Link>
 
           <section aria-labelledby="group-posts" className="mt-lg flex flex-col gap-md">
             <div className="flex flex-wrap items-center justify-between gap-md">
@@ -133,14 +131,14 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/gr
         <aside aria-label="About this group" className="flex flex-col gap-lg">
           {group.start_guide ? (
             <section aria-labelledby="start-here" className="rounded-sm bg-wood-soft px-lg py-md">
-              <h2 id="start-here" className="text-title">
+              <h2 id="start-here" className="text-title font-bold">
                 Start here
               </h2>
               <p className="prose-plain mt-sm">{group.start_guide}</p>
             </section>
           ) : null}
           <section aria-labelledby="rules" className="rounded-sm bg-wood-soft px-lg py-md">
-            <h2 id="rules" className="text-title">
+            <h2 id="rules" className="text-title font-bold">
               Group rules
             </h2>
             {rules.length ? (
@@ -156,6 +154,19 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/gr
               </p>
             )}
           </section>
+          {isMember ? (
+            <section aria-labelledby="membership" className="border-t border-hairline pt-md">
+              <h2 id="membership" className="text-title font-bold">
+                Your membership
+              </h2>
+              <p className="mt-xs text-soil">Posts from this group show on your home page. You can leave any time.</p>
+              <form action={leaveGroup.bind(null, id)} className="mt-sm">
+                <SubmitButton variant="secondary" pendingText="Leaving…">
+                  Leave group
+                </SubmitButton>
+              </form>
+            </section>
+          ) : null}
           {profile?.is_admin ? (
             <details className="rounded-sm bg-wood-soft px-lg py-md">
               <summary className="min-h-target cursor-pointer py-sm font-semibold">Edit this group (admins only)</summary>
