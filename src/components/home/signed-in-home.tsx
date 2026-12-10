@@ -7,7 +7,7 @@ import { joinGroup } from "@/app/actions/groups";
 import type { CurrentProfile } from "@/lib/auth";
 import { PostCard, rowList } from "@/components/posts/post-card";
 import { StatusBadge } from "@/components/posts/badges";
-import { IconBookmark, IconEdit, IconUp } from "@/components/ui/icons";
+import { IconBookmark, IconEdit, IconUp, IconPlus } from "@/components/ui/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { btn, emptyState, tab as tabStyle, tabItem, tabList } from "@/components/ui/styles";
 
@@ -157,7 +157,7 @@ export async function SignedInHome({ profile, tab, limit }: { profile: CurrentPr
         {/* Left rail */}
         <aside aria-label="Your groups and interests" className="flex flex-col gap-lg lg:col-start-1 lg:row-start-1">
           <section aria-labelledby="groups-title">
-            <h2 id="groups-title" className="font-semibold">
+            <h2 id="groups-title" className="text-title font-bold">
               Your groups
             </h2>
             {myGroups.length ? (
@@ -177,7 +177,8 @@ export async function SignedInHome({ profile, tab, limit }: { profile: CurrentPr
             ) : (
               <p className="mt-sm text-soil">You haven&apos;t joined any groups yet.</p>
             )}
-            <Link href="/groups" className={`${btn.quiet} -ml-sm mt-xs`}>
+            <Link href="/groups" className={`${btn.secondary} mt-sm w-full`}>
+              <IconPlus size={18} />
               Find more groups
             </Link>
           </section>
@@ -192,7 +193,7 @@ export async function SignedInHome({ profile, tab, limit }: { profile: CurrentPr
 
           <section aria-labelledby="interests-title">
             <div className="flex items-center justify-between gap-sm">
-              <h2 id="interests-title" className="font-semibold">
+              <h2 id="interests-title" className="text-title font-bold">
                 Your interests
               </h2>
               <Link href="/profile#interests" className={btn.quiet}>
@@ -220,7 +221,7 @@ export async function SignedInHome({ profile, tab, limit }: { profile: CurrentPr
         {/* Right rail */}
         <aside aria-label="Suggestions" className="flex flex-col gap-lg lg:col-start-2 xl:col-start-3 xl:row-start-1">
           <section aria-labelledby="rec-title" className="rounded-sm bg-wood-soft px-lg py-md">
-            <h2 id="rec-title" className="text-title">
+            <h2 id="rec-title" className="text-title font-bold">
               Recommended for you
             </h2>
             {recommended.length ? (
@@ -254,16 +255,14 @@ export async function SignedInHome({ profile, tab, limit }: { profile: CurrentPr
 
           {suggestion ? (
             <section aria-labelledby="suggest-title" className="rounded-sm bg-wood-soft px-lg py-md">
-              <h2 id="suggest-title" className="font-semibold">
+              <h2 id="suggest-title" className="text-title font-bold">
                 A group you might like
               </h2>
               <p className="mt-sm font-semibold">
                 <Link href={`/groups/${suggestion.id}`}>{suggestion.name}</Link>
               </p>
-              <p className="text-meta text-soil">
-                {plural(memberCount.get(suggestion.id) ?? 0, "member")}
-                {suggestion.description ? ` · ${suggestion.description}` : ""}
-              </p>
+              {suggestion.description ? <p className="text-meta text-soil">{suggestion.description}</p> : null}
+              <p className="text-meta text-soil">{plural(memberCount.get(suggestion.id) ?? 0, "member")}</p>
               <form action={joinGroup.bind(null, suggestion.id)} className="mt-sm">
                 <SubmitButton variant="secondary" pendingText="Joining…">
                   Join group<span className="sr-only">: {suggestion.name}</span>

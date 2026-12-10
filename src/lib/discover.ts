@@ -22,9 +22,9 @@ export type Candidate = {
 
 export type SortKey = "upvoted" | "newest" | "updated" | "replies" | "saved";
 export const SORTS: { value: SortKey; label: string }[] = [
-  { value: "upvoted", label: "Most upvoted" },
-  { value: "newest", label: "Newest" },
   { value: "updated", label: "Recently active" },
+  { value: "newest", label: "Newest" },
+  { value: "upvoted", label: "Most upvoted" },
   { value: "replies", label: "Most replies" },
 ];
 
@@ -62,7 +62,7 @@ export function resolveTagRefs<T extends Pick<Filters, "tags" | "hide">>(f: T, a
   return { ...f, tags: fix(f.tags), hide: fix(f.hide) };
 }
 
-export function parseFilters(sp: Record<string, string | string[] | undefined>, defaultSort: SortKey = "upvoted"): Filters {
+export function parseFilters(sp: Record<string, string | string[] | undefined>, defaultSort: SortKey = "updated"): Filters {
   const one = (k: string) => (Array.isArray(sp[k]) ? sp[k]![0] : sp[k]) as string | undefined;
   const status = one("status");
   const sort = one("sort");
@@ -85,7 +85,7 @@ export function discoverHref(f: Partial<Filters>, base = "/discover", extra: Rec
   for (const t of f.tags ?? []) p.append("tag", t);
   for (const t of f.hide ?? []) p.append("hide", t);
   if (f.status && f.status !== "all") p.set("status", f.status);
-  if (f.sort && f.sort !== "upvoted" && !(base === "/saved" && f.sort === "saved")) p.set("sort", f.sort);
+  if (f.sort && f.sort !== "updated" && !(base === "/saved" && f.sort === "saved")) p.set("sort", f.sort);
   if (f.page && f.page > 1) p.set("page", String(f.page));
   const s = p.toString();
   return s ? `${base}?${s}` : base;

@@ -1,3 +1,4 @@
+import { capitalFirst } from "@/lib/format";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getUserId } from "@/lib/auth";
@@ -21,7 +22,8 @@ export const TAG_GROUPS: { kind: TagKind; label: string }[] = [
 export const getAllTags = cache(async (): Promise<Tag[]> => {
   const supabase = await createClient();
   const { data } = await supabase.from("tags").select("*").order("name");
-  return data ?? [];
+  // Shown with a capital first letter, even if someone typed it in lower case
+  return (data ?? []).map((t) => ({ ...t, name: capitalFirst(t.name) }));
 });
 
 export const getCommunities = cache(async (): Promise<Community[]> => {

@@ -1,5 +1,6 @@
 "use server";
 
+import { capitalFirst } from "@/lib/format";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -98,7 +99,7 @@ export async function decideEdit(editId: string, guideId: string, status: "accep
 // ---------------------------------------------------------------------
 
 function readGroup(formData: FormData) {
-  const name = String(formData.get("name") ?? "").trim().slice(0, 80);
+  const name = capitalFirst(String(formData.get("name") ?? "").trim().slice(0, 80));
   const type = formData.get("type") === "local" ? "local" : "topic";
   const description = String(formData.get("description") ?? "").trim() || null;
   const rules = String(formData.get("rules") ?? "").trim() || null;

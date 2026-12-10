@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getCommunities } from "@/lib/data";
 import { getCurrentProfile } from "@/lib/auth";
 import { plural } from "@/lib/format";
-import { joinGroup, leaveGroup } from "@/app/actions/groups";
+import { joinGroup } from "@/app/actions/groups";
+import { IconCheck } from "@/components/ui/icons";
 import { GroupForm } from "@/components/groups/group-form";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { btn } from "@/components/ui/styles";
@@ -53,7 +54,7 @@ export default async function GroupsPage() {
                   </h3>
                   {c.description ? <p>{c.description}</p> : null}
                   <p className="text-meta text-soil">
-                    {plural(memberCount(c.id), "member")} · {plural(postCount(c.id), "post")}
+                    {plural(memberCount(c.id), "member")}, {plural(postCount(c.id), "post")}
                   </p>
                   <div className="mt-auto flex flex-wrap items-center gap-md pt-sm">
                     {!profile ? (
@@ -61,16 +62,10 @@ export default async function GroupsPage() {
                         Sign in to join
                       </Link>
                     ) : joined.has(c.id) ? (
-                      <>
-                        <span className="font-semibold">
-                          <span aria-hidden="true">✓ </span>You&apos;re a member
-                        </span>
-                        <form action={leaveGroup.bind(null, c.id)}>
-                          <SubmitButton variant="text" pendingText="Leaving…">
-                            Leave<span className="sr-only"> {c.name}</span>
-                          </SubmitButton>
-                        </form>
-                      </>
+                      <span className="inline-flex min-h-target items-center gap-xs font-semibold">
+                        <IconCheck size={18} />
+                        You&apos;re a member
+                      </span>
                     ) : (
                       <form action={joinGroup.bind(null, c.id)}>
                         <SubmitButton variant="secondary" pendingText="Joining…">

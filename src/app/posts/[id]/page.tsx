@@ -19,7 +19,7 @@ import { StatusToggle } from "@/components/post-page/status-toggle";
 import { ViewCounter } from "@/components/post-page/view-counter";
 import { deletePost } from "@/app/actions/posts";
 import { Avatar } from "@/components/ui/avatar";
-import { IconBook, IconChat, IconCheck, IconEdit, IconImage } from "@/components/ui/icons";
+import { IconBook, IconChat, IconCheck, IconEdit, IconImage, IconClock, IconEye } from "@/components/ui/icons";
 import { btn } from "@/components/ui/styles";
 
 // Fix comes first: it's what most people are here for.
@@ -174,15 +174,17 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
         </h1>
         <div className="mt-md flex items-center gap-sm">
           <Avatar name={authorName} anonymous={authorName === "Anonymous"} />
-          <p className="flex flex-wrap items-center gap-x-sm gap-y-xs">
+          <p className="flex flex-wrap items-center gap-x-md gap-y-xs">
             <span className="font-semibold">{authorName}</span>
             <RoleBadge role={post.author_id ? roleOf.get(post.author_id) ?? null : null} />
-            <span aria-hidden="true" className="text-soil">·</span>
-            <span className="text-meta text-soil">
+            <span className="inline-flex items-center gap-xs text-meta text-soil">
+              <IconClock size={14} />
               Asked <time dateTime={post.created_at ?? ""} title={fullDate(post.created_at ?? "")}>{timeAgo(post.created_at ?? "")}</time>
             </span>
-            <span aria-hidden="true" className="text-soil">·</span>
-            <span className="text-meta text-soil">{plural(post.view_count ?? 0, "view")}</span>
+            <span className="inline-flex items-center gap-xs text-meta text-soil">
+              <IconEye size={14} />
+              {plural(post.view_count ?? 0, "view")}
+            </span>
           </p>
         </div>
 
@@ -226,21 +228,9 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
           </div>
         ) : null}
 
-        {/* One main action, then quiet ones */}
+        {/* Row 1: quiet actions on the post itself */}
         <div className="mt-lg flex flex-wrap items-center gap-x-xs gap-y-sm border-t border-hairline pt-md">
-          {isMine ? (
-            status === "open" ? (
-              <StatusToggle postId={post.id} status={status} fixAuthor={fix?.authorName ?? null} primary />
-            ) : null
-          ) : (
-            <OpenReplyLink kind="fix" className={btn.primary}>
-              <IconCheck size={20} />
-              Share a fix
-            </OpenReplyLink>
-          )}
-          <span className={isMine && status === "open" ? "ml-sm" : isMine ? "" : "ml-sm"}>
-            <UpvoteButton itemType="post" itemId={post.id} count={post.upvote_count ?? 0} upvoted={voted.has(`post:${post.id}`)} signedIn={signedIn} />
-          </span>
+          <UpvoteButton itemType="post" itemId={post.id} count={post.upvote_count ?? 0} upvoted={voted.has(`post:${post.id}`)} signedIn={signedIn} />
           <SaveButton itemType="post" itemId={post.id} itemTitle={post.title ?? ""} saved={Boolean(mySave)} signedIn={signedIn} withLabel />
           {isMine ? (
             <>
@@ -259,15 +249,32 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
               </span>
             </>
           ) : (
-            <>
-              <OpenReplyLink kind="talk" className={btn.quiet}>
-                <IconChat size={16} />I have this too
-              </OpenReplyLink>
-              <span className="ml-auto">
-                <ReportButton itemType="post" itemId={post.id} signedIn={signedIn} compact />
-              </span>
-            </>
+            <span className="ml-auto">
+              <ReportButton itemType="post" itemId={post.id} signedIn={signedIn} compact />
+            </span>
           )}
+        </div>
+
+        {/* Row 2: one button for each kind of reply. One main action, the rest outlined. */}
+        <div className="mt-md flex flex-wrap items-center gap-sm">
+          {isMine ? (
+            status === "open" ? (
+              <StatusToggle postId={post.id} status={status} fixAuthor={fix?.authorName ?? null} primary />
+            ) : null
+          ) : (
+            <OpenReplyLink kind="fix" className={btn.primary}>
+              <IconCheck size={20} />
+              Share a fix
+            </OpenReplyLink>
+          )}
+          <OpenReplyLink kind="talk" className={btn.secondary}>
+            <IconChat size={18} />
+            Reply in Talk
+          </OpenReplyLink>
+          <OpenReplyLink kind="resources" className={btn.secondary}>
+            <IconBook size={18} />
+            Share a link
+          </OpenReplyLink>
         </div>
         {isMine && status === "open" && counts.fix ? (
           <p className="mt-sm text-meta text-soil">

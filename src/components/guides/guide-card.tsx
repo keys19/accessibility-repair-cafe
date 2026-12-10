@@ -5,7 +5,7 @@ import { RoleBadge, TagChip } from "@/components/posts/badges";
 import { SaveButton } from "@/components/posts/save-button";
 import { UpvoteButton } from "@/components/posts/upvote-button";
 import { row } from "@/components/posts/post-card";
-import { IconBook } from "@/components/ui/icons";
+import { IconBook, IconClock } from "@/components/ui/icons";
 
 export function GuideCard({
   guide,
@@ -31,8 +31,10 @@ export function GuideCard({
           </span>
           <span className="font-semibold text-ink">{guide.authorName}</span>
           <RoleBadge role={guide.authorRole} />
-          <span aria-hidden="true">·</span>
-          <span>Updated {timeAgo(guide.updatedAt)}</span>
+          <span className="ml-xs inline-flex items-center gap-xs">
+            <IconClock size={14} />
+            Updated {timeAgo(guide.updatedAt)}
+          </span>
         </p>
         <div className="relative z-10 -mr-sm shrink-0">
           <SaveButton itemType="guide" itemId={guide.id} itemTitle={guide.title} saved={guide.saved} signedIn={signedIn} />

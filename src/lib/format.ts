@@ -1,5 +1,16 @@
 /** Small formatting helpers in plain words. */
 
+/**
+ * Capital first letter for names people type (tags, folders, groups): "unicorn lovers" → "Unicorn lovers".
+ * Leaves brand-style names alone ("iPhone", "eBay") and anything that doesn't start with a letter.
+ */
+export function capitalFirst(text: string): string {
+  const [first, second] = [...text];
+  if (!first || first.toLocaleUpperCase() === first) return text;
+  if (second && second.toLocaleUpperCase() === second && second.toLocaleLowerCase() !== second) return text;
+  return first.toLocaleUpperCase() + text.slice(first.length);
+}
+
 const rtf = new Intl.RelativeTimeFormat("en-GB", { numeric: "auto" });
 
 export function timeAgo(iso: string, now = Date.now()): string {
