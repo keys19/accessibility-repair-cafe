@@ -8,7 +8,7 @@ import { hydrateGuides } from "@/lib/guides";
 import { plural } from "@/lib/format";
 import { GuideCard } from "@/components/guides/guide-card";
 import { IconPlus, IconSearch } from "@/components/ui/icons";
-import { btn, input } from "@/components/ui/styles";
+import { btn, input, pageMain } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Guides" };
 
@@ -26,7 +26,8 @@ export default async function GuidesPage({ searchParams }: PageProps<"/guides">)
   const guides = await hydrateGuides(data ?? []);
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-narrow px-md py-xl sm:px-lg">
+    <main id="main" tabIndex={-1} className={pageMain}>
+      <div className="max-w-narrow">
       <div className="flex flex-wrap items-end justify-between gap-md">
         <h1 className="text-display">Guides</h1>
         <Link href={userId ? "/guides/new" : "/sign-in?next=/guides/new"} className={btn.primary}>
@@ -100,6 +101,7 @@ export default async function GuidesPage({ searchParams }: PageProps<"/guides">)
           </p>
         </div>
       )}
+      </div>
     </main>
   );
 }

@@ -21,7 +21,7 @@ import { ViewCounter } from "@/components/post-page/view-counter";
 import { deletePost } from "@/app/actions/posts";
 import { Avatar } from "@/components/ui/avatar";
 import { IconBook, IconChat, IconCheck, IconEdit, IconImage, IconClock, IconEye } from "@/components/ui/icons";
-import { btn } from "@/components/ui/styles";
+import { btn, pageMain } from "@/components/ui/styles";
 
 // Fix comes first: it's what most people are here for.
 const SECTIONS = [
@@ -126,7 +126,8 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
   const authorName = post.author_name ?? "Former member";
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-narrow px-md pt-lg pb-2xl sm:px-lg">
+    <main id="main" tabIndex={-1} className={pageMain}>
+      <div className="max-w-narrow">
       <ViewCounter postId={post.id} />
 
       <nav aria-label="Breadcrumb" className="mb-lg">
@@ -385,6 +386,7 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
           <CommentForm postId={post.id} section={section} signedIn={signedIn} />
         </div>
       </section>
+      </div>
     </main>
   );
 }

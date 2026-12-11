@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireProfile } from "@/lib/auth";
 import { getAllTags, getCommunities } from "@/lib/data";
 import { AskForm } from "@/components/ask/ask-form";
+import { pageMain } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Ask a question" };
 
@@ -18,7 +19,8 @@ export default async function AskPage({ searchParams }: PageProps<"/ask">) {
   const groupId = typeof sp.group === "string" && communities.some((c) => c.id === sp.group) ? sp.group : null;
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-narrow px-md py-xl sm:px-lg">
+    <main id="main" tabIndex={-1} className={pageMain}>
+      <div className="max-w-narrow">
       <h1 className="text-display">Ask a question</h1>
       <p className="mt-sm max-w-measure">
         Describe the problem in your own words. You don&apos;t need to know what&apos;s causing it: people who&apos;ve had
@@ -45,6 +47,7 @@ export default async function AskPage({ searchParams }: PageProps<"/ask">) {
             screenshotAlt: "",
           }}
         />
+      </div>
       </div>
     </main>
   );

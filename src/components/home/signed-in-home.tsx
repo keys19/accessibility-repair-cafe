@@ -9,7 +9,7 @@ import { PostCard, rowList } from "@/components/posts/post-card";
 import { StatusBadge } from "@/components/posts/badges";
 import { IconBookmark, IconEdit, IconUp, IconPlus } from "@/components/ui/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { btn, emptyState, tab as tabStyle, tabItem, tabList } from "@/components/ui/styles";
+import { btn, emptyState, tab as tabStyle, tabItem, tabList, pageMain } from "@/components/ui/styles";
 
 const TABS = [
   { value: "latest", label: "Latest" },
@@ -96,7 +96,7 @@ export async function SignedInHome({ profile, tab, limit }: { profile: CurrentPr
   const tabHref = (t: TabKey) => (t === "latest" ? "/" : `/?tab=${t}`);
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-site px-md py-xl sm:px-lg">
+    <main id="main" tabIndex={-1} className={pageMain}>
       <div className="grid gap-xl lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_300px]">
         {/* Feed (first in reading order) */}
         <section aria-labelledby="feed-title" className="flex flex-col gap-md lg:col-start-2 lg:row-start-1">

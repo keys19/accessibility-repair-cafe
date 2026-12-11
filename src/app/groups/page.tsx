@@ -8,7 +8,7 @@ import { joinGroup } from "@/app/actions/groups";
 import { IconCheck } from "@/components/ui/icons";
 import { GroupForm } from "@/components/groups/group-form";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { btn } from "@/components/ui/styles";
+import { btn, pageMain } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Groups" };
 
@@ -29,7 +29,7 @@ export default async function GroupsPage() {
   ] as const;
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-site px-md py-xl sm:px-lg">
+    <main id="main" tabIndex={-1} className={pageMain}>
       <h1 className="text-display">Groups</h1>
       <p className="mt-sm max-w-measure">
         Groups bring together people with the same device, need or area. Join one to see its posts first on your home

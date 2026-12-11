@@ -9,6 +9,7 @@ import { SortSelect } from "@/components/discover/sort-select";
 import { DiscoverSearch } from "@/components/discover/discover-search";
 import { DiscoverResults } from "@/components/discover/results";
 import { PostListSkeleton } from "@/components/posts/post-card";
+import { pageMain } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Discover" };
 
@@ -75,7 +76,7 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/discove
   const resultsKey = JSON.stringify(filters);
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-site px-md py-xl sm:px-lg">
+    <main id="main" tabIndex={-1} className={pageMain}>
       <div className="grid gap-x-xl gap-y-lg lg:grid-cols-[300px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
         <div className="flex flex-col gap-md lg:col-start-2 lg:row-start-1">
           <div className="flex flex-wrap items-end justify-between gap-md">

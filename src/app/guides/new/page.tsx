@@ -4,6 +4,7 @@ import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getAllTags } from "@/lib/data";
 import { GuideForm } from "@/components/guides/guide-form";
+import { pageMain } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Write a guide" };
 
@@ -32,7 +33,8 @@ export default async function NewGuidePage({ searchParams }: PageProps<"/guides/
   }
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-narrow px-md py-xl sm:px-lg">
+    <main id="main" tabIndex={-1} className={pageMain}>
+      <div className="max-w-narrow">
       <h1 className="text-display">Write a guide</h1>
       <p className="mt-sm max-w-measure">
         A guide turns a fix into clear steps the next person can follow. Others can suggest improvements, and you decide
@@ -49,6 +51,7 @@ export default async function NewGuidePage({ searchParams }: PageProps<"/guides/
           tags={tags.map(({ id, name, kind, parent_id }) => ({ id, name, kind, parent_id }))}
           initial={{ sourcePostId: from, title, body, tagIds }}
         />
+      </div>
       </div>
     </main>
   );

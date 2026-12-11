@@ -14,7 +14,7 @@ import { ConfirmDelete } from "@/components/post-page/confirm-delete";
 import { SuggestEdit } from "@/components/guides/suggest-edit";
 import { IconBook, IconCheck, IconClose, IconEdit, IconClock } from "@/components/ui/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { btn } from "@/components/ui/styles";
+import { btn, pageMain } from "@/components/ui/styles";
 
 async function getGuide(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
@@ -57,7 +57,8 @@ export default async function GuidePage({ params, searchParams }: PageProps<"/gu
   const steps = row.body.split("\n");
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-narrow px-md py-xl sm:px-lg">
+    <main id="main" tabIndex={-1} className={pageMain}>
+      <div className="max-w-narrow">
       <nav aria-label="Breadcrumb" className="mb-md text-label">
         <Link href="/guides">Guides</Link>
       </nav>
@@ -194,6 +195,7 @@ export default async function GuidePage({ params, searchParams }: PageProps<"/gu
           <Link href={`/sign-in?next=/guides/${guide.id}`}>Sign in</Link> to suggest an edit to this guide.
         </p>
       ) : null}
+      </div>
     </main>
   );
 }
