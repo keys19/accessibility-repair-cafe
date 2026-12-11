@@ -5,6 +5,7 @@ import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getAllTags, getCommunities } from "@/lib/data";
 import { AskForm } from "@/components/ask/ask-form";
+import { pageMain } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Edit your post" };
 
@@ -17,14 +18,17 @@ export default async function EditPostPage({ params }: PageProps<"/posts/[id]/ed
   // Authors can read their own raw post (RLS), which includes the anonymous flag.
   const { data: post } = await supabase.from("posts").select("*").eq("id", id).eq("author_id", profile.id).maybeSingle();
   if (!post) notFound();
-  const [{ data: postTags }, tags, communities] = await Promise.all([
+  const [{ data: postTags }, { data: imageRows }, tags, communities] = await Promise.all([
     supabase.from("post_tags").select("tag_id").eq("post_id", id),
+    // Authors can read their own post's images (RLS)
+    supabase.from("post_images").select("url, alt").eq("post_id", id).order("position"),
     getAllTags(),
     getCommunities(),
   ]);
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-narrow px-md py-xl sm:px-lg">
+    <main id="main" tabIndex={-1} className={pageMain}>
+      <div className="max-w-narrow">
       <p className="mb-sm">
         <Link href={`/posts/${id}`}>Back to your post</Link>
       </p>
@@ -42,10 +46,10 @@ export default async function EditPostPage({ params }: PageProps<"/posts/[id]/ed
             tagIds: (postTags ?? []).map((t) => t.tag_id),
             communityId: post.community_id,
             isAnonymous: post.is_anonymous,
-            screenshotUrl: post.screenshot_url,
-            screenshotAlt: post.screenshot_alt ?? "",
+            images: imageRows ?? [],
           }}
         />
+      </div>
       </div>
     </main>
   );

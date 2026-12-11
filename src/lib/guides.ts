@@ -9,6 +9,7 @@ export type GuideCardData = {
   id: string;
   title: string;
   excerpt: string;
+  steps: string[];
   authorId: string | null;
   authorName: string;
   authorRole: MemberRole | null;
@@ -49,6 +50,7 @@ export async function hydrateGuides(rows: GuideRow[]): Promise<GuideCardData[]> 
       id: g.id,
       title: g.title,
       excerpt: body.length > 220 ? `${body.slice(0, 217)}…` : body,
+      steps: g.body.split("\n").flatMap((line) => line.match(/^\s*\d+[.)]\s+(.*\S)/)?.[1] ?? []),
       authorId: g.author_id,
       authorName: g.author_id ? nameOf.get(g.author_id) ?? "Former member" : "Former member",
       authorRole: g.author_id ? roleOf.get(g.author_id) ?? null : null,

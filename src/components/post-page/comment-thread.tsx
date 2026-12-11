@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { Component, createRef, useEffect, useState, useTransition } from "react";
+import { gsap } from "gsap";
+import { Flip } from "gsap/Flip";
 import { deleteComment, markAsFix } from "@/app/actions/posts";
 import { RoleBadge } from "@/components/posts/badges";
 import { UpvoteButton } from "@/components/posts/upvote-button";
@@ -39,6 +41,51 @@ type Ctx = {
   signedIn: boolean;
 };
 
+gsap.registerPlugin(Flip);
+
+function reducedMotion() {
+  return (
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.reduceMotion === "true"
+  );
+}
+
+type FlipProps = { order: string; reveal: string | null; className: string; children: React.ReactNode };
+type FlipSnapshot = { flip: Flip.FlipState | null; focused: HTMLElement | null };
+
+class FlipList extends Component<FlipProps> {
+  list = createRef<HTMLUListElement>();
+
+  getSnapshotBeforeUpdate(prev: FlipProps): FlipSnapshot | null {
+    const list = this.list.current;
+    if (!list || prev.order === this.props.order) return null;
+    const active = document.activeElement;
+    return {
+      flip: reducedMotion() ? null : Flip.getState(list.children),
+      focused: active instanceof HTMLElement && list.contains(active) ? active : null,
+    };
+  }
+
+  componentDidUpdate(prev: FlipProps, _state: unknown, snapshot: FlipSnapshot | null) {
+    const { reveal } = this.props;
+    const target = reveal && reveal !== prev.reveal ? document.getElementById(`comment-${reveal}`) : null;
+    const show = () => target?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
+    if (snapshot?.focused?.isConnected && document.activeElement !== snapshot.focused) {
+      snapshot.focused.focus({ preventScroll: true });
+    }
+    if (snapshot?.flip) Flip.from(snapshot.flip, { duration: 0.18, ease: "power2.out", onComplete: show });
+    else show();
+  }
+
+  render() {
+    return (
+      <ul ref={this.list} className={this.props.className}>
+        {this.props.children}
+      </ul>
+    );
+  }
+}
+
 const VERB: Record<string, string> = { fix: "shared a fix", resources: "shared a resource", talk: "replied" };
 /** Replies shown before "Show n more replies" */
 const SHOWN = 2;
@@ -62,6 +109,12 @@ function Comment({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const isFix = ctx.answerId === c.id;
+  const [seenFix, setSeenFix] = useState(isFix);
+  const [justFixed, setJustFixed] = useState(false);
+  if (isFix !== seenFix) {
+    setSeenFix(isFix);
+    setJustFixed(isFix);
+  }
   const isCrowd = ctx.crowdId === c.id;
   const isFixReply = !nested && c.section === "fix";
   const Heading = nested ? "h4" : "h3";
@@ -118,15 +171,16 @@ function Comment({
           <button
             type="button"
             className={isFix ? btn.quiet : `${btn.quiet} text-ink`}
-            disabled={pending}
-            onClick={() =>
+            aria-disabled={pending || undefined}
+            onClick={() => {
+              if (pending) return;
               startTransition(async () => {
                 setError(null);
                 const res = await markAsFix(ctx.postId, isFix ? null : c.id);
                 if (!res.ok) setError(res.message);
                 else toast(isFix ? "Unmarked. Your question is open again." : "Marked as the fix. Your question shows as solved.");
-              })
-            }
+              });
+            }}
           >
             <IconCheck size={16} />
             {pending ? "Saving…" : isFix ? "Unmark as the fix" : "Mark as the fix"}
@@ -188,7 +242,7 @@ function Comment({
       {isFix || isCrowd ? (
         <p className="col-span-2 mb-sm flex flex-wrap items-center gap-x-sm text-label text-ink">
           <span className="inline-flex items-center gap-xs rounded-sm bg-ink px-sm py-[2px] text-on-dark">
-            <IconCheck size={14} />
+            <IconCheck size={14} className={justFixed ? "cg-draw" : undefined} />
             {isFix ? "This fixed it" : "Most people say this worked"}
           </span>
           <span className="text-meta text-soil">
@@ -313,10 +367,10 @@ export function CommentThread({
     signedIn,
   };
   return (
-    <ul className="flex flex-col divide-y divide-hairline">
+    <FlipList order={roots.map((c) => c.id).join()} reveal={answerId} className="flex flex-col divide-y divide-hairline">
       {roots.map((c) => (
         <Thread key={c.id} root={c} ctx={ctx} childrenOf={childrenOf} />
       ))}
-    </ul>
+    </FlipList>
   );
 }

@@ -16,7 +16,7 @@ import { ConfirmDelete } from "@/components/post-page/confirm-delete";
 import { FocusHeading } from "@/components/ui/focus-on-mount";
 import { IconBookmark, IconFolder, IconPlus } from "@/components/ui/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { btn, input } from "@/components/ui/styles";
+import { btn, input, pageMain } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Saved" };
 
@@ -102,7 +102,7 @@ export default async function SavedPage({ searchParams }: PageProps<"/saved">) {
   const total = (items ?? []).length;
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-site px-md py-xl sm:px-lg">
+    <main id="main" tabIndex={-1} className={pageMain}>
       <div className="grid gap-x-xl gap-y-lg lg:grid-cols-[220px_260px_minmax(0,1fr)]">
         {/* Folders */}
         <nav aria-label="Saved folders" className="flex flex-col gap-md">

@@ -1,21 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { getCommunities } from "@/lib/data";
+import { getAllTags, getCommunities } from "@/lib/data";
 import { getCurrentProfile } from "@/lib/auth";
 import { plural } from "@/lib/format";
 import { joinGroup } from "@/app/actions/groups";
 import { IconCheck } from "@/components/ui/icons";
+import { GroupFilter } from "@/components/groups/group-filter";
 import { GroupForm } from "@/components/groups/group-form";
+import { PageHeader } from "@/components/ui/page-header";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { btn } from "@/components/ui/styles";
+import { btn, pageBody } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Groups" };
 
 export default async function GroupsPage() {
   const supabase = await createClient();
-  const [communities, profile, { data: members }, { data: postRows }] = await Promise.all([
+  const [communities, tags, profile, { data: members }, { data: postRows }] = await Promise.all([
     getCommunities(),
+    getAllTags(),
     getCurrentProfile(),
     supabase.from("memberships").select("community_id, profile_id"),
     supabase.from("posts_public").select("community_id").not("community_id", "is", null),
@@ -23,35 +26,44 @@ export default async function GroupsPage() {
   const memberCount = (id: string) => (members ?? []).filter((m) => m.community_id === id).length;
   const postCount = (id: string) => (postRows ?? []).filter((p) => p.community_id === id).length;
   const joined = new Set((members ?? []).filter((m) => m.profile_id === profile?.id).map((m) => m.community_id));
-  const kinds = [
-    { type: "topic", label: "Topics and devices" },
-    { type: "local", label: "Local groups" },
-  ] as const;
+  const areaOf = new Map(tags.map((t) => [t.id, t.name]));
+  const counts = {
+    all: communities.length,
+    topic: communities.filter((c) => c.type === "topic").length,
+    local: communities.filter((c) => c.type === "local").length,
+  };
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-site px-md py-xl sm:px-lg">
-      <h1 className="text-display">Groups</h1>
-      <p className="mt-sm max-w-measure">
-        Groups bring together people with the same device, need or area. Join one to see its posts first on your home
-        page.
-      </p>
+    <main id="main" tabIndex={-1}>
+      <PageHeader
+        title="Groups"
+        summary={[
+          "Meet people who use the same device, have the same needs or live nearby.",
+          "Join a group and its posts show up first on your home page.",
+        ]}
+      />
+      <div className={pageBody}>
 
-      {kinds.map(({ type, label }) => {
-        const list = communities.filter((c) => c.type === type);
-        if (!list.length) return null;
-        return (
-          <section key={type} aria-labelledby={`kind-${type}`} className="mt-xl">
-            <h2 id={`kind-${type}`} className="text-section">
-              {label}
-            </h2>
-            <ul className="mt-md grid gap-md md:grid-cols-2">
-              {list.map((c) => (
-                <li key={c.id} className="flex flex-col gap-sm rounded-sm border border-hairline bg-card px-lg py-lg">
-                  <h3 className="text-title">
-                    <Link href={`/groups/${c.id}`} className="text-ink no-underline hover:underline">
+      {communities.length ? (
+        <div>
+          <GroupFilter counts={counts}>
+            {communities.map((c) => {
+              const area = c.place_tag_id ? areaOf.get(c.place_tag_id) : null;
+              return (
+                <li key={c.id} data-type={c.type} className="group post-card">
+                  <div className="flex h-full flex-col gap-sm px-lg py-lg">
+                  <span aria-hidden="true" className="notice-num flex size-14 items-center justify-center rounded-sm bg-cerulean text-on-cerulean">
+                    {c.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                  <p className="section-label mt-xs text-left">
+                    {c.type === "local" ? "Local" : "Topic"}
+                    {area ? <span className="tracking-normal normal-case">, {area}</span> : null}
+                  </p>
+                  <h2 className="text-title">
+                    <Link href={`/groups/${c.id}`} className="text-ink no-underline group-focus-within:underline group-hover:underline">
                       {c.name}
                     </Link>
-                  </h3>
+                  </h2>
                   {c.description ? <p>{c.description}</p> : null}
                   <p className="text-meta text-soil">
                     {plural(memberCount(c.id), "member")}, {plural(postCount(c.id), "post")}
@@ -74,12 +86,13 @@ export default async function GroupsPage() {
                       </form>
                     )}
                   </div>
+                  </div>
                 </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+              );
+            })}
+          </GroupFilter>
+        </div>
+      ) : null}
 
       {!communities.length ? <p className="mt-lg rounded-sm bg-wood-soft px-lg py-md">There are no groups yet.</p> : null}
 
@@ -93,6 +106,7 @@ export default async function GroupsPage() {
           </div>
         </section>
       ) : null}
+      </div>
     </main>
   );
 }

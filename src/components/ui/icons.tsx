@@ -1,7 +1,7 @@
 /** Small line icons. Always decorative: the words next to them carry the meaning. */
-type P = { className?: string; size?: number };
+type P = { className?: string; size?: number | string; strokeWidth?: number };
 
-function Svg({ size = 20, className, children }: P & { children: React.ReactNode }) {
+function Svg({ size = 20, strokeWidth = 1.75, className, children }: P & { children: React.ReactNode }) {
   return (
     <svg
       aria-hidden="true"
@@ -11,7 +11,7 @@ function Svg({ size = 20, className, children }: P & { children: React.ReactNode
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.75"
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -30,6 +30,8 @@ export const IconUp = (p: P) => (
 export const IconBookmark = ({ filled, ...p }: P & { filled?: boolean }) => (
   <Svg {...p}><path d="M6 3h12v18l-6-5-6 5z" fill={filled ? "currentColor" : "none"} /></Svg>
 );
+/** The tick on a selected toggle: heavier, to match its bold label. */
+export const IconToggleCheck = ({ compact }: { compact?: boolean }) => <IconCheck size={compact ? 16 : 18} strokeWidth={3} className="shrink-0" />;
 export const IconCheck = (p: P) => (
   <Svg {...p}><path d="M5 12l5 5 9-10" /></Svg>
 );
@@ -58,7 +60,7 @@ export const IconClock = (p: P) => (
   <Svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Svg>
 );
 export const IconBook = (p: P) => (
-  <Svg {...p}><path d="M4 4h7v16H4zM13 4h7v16h-7z" /></Svg>
+  <Svg {...p}><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></Svg>
 );
 export const IconPlus = (p: P) => (
   <Svg {...p}><path d="M12 5v14M5 12h14" /></Svg>

@@ -63,8 +63,7 @@ export function AccountMenu({ user }: { user: HeaderUser }) {
         className="flex min-h-target items-center gap-sm px-xs font-semibold text-awning-ink"
       >
         <Avatar name={user.displayName} />
-        <span className="sr-only">Account menu for </span>
-        <span className="max-w-40 truncate">{user.displayName}</span>
+        <span className="sr-only">Account menu for {user.displayName}</span>
         <IconChevron open={open} size={16} />
       </button>
       <div

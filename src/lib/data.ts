@@ -142,6 +142,21 @@ export async function getPostCardsByIds(ids: string[]): Promise<PostCardData[]> 
 }
 
 /** Clean text before using it in a PostgREST ilike filter. */
+export async function getRelatedPosts(tagIds: string[], excludeId?: string) {
+  if (!tagIds.length) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("posts_public")
+    .select("id, title, status")
+    .overlaps("tag_ids", tagIds)
+    .order("upvote_count", { ascending: false })
+    .limit(5);
+  return (data ?? [])
+    .filter((r) => r.id && r.id !== excludeId)
+    .slice(0, 4)
+    .map((r) => ({ id: r.id!, title: r.title ?? "", status: (r.status ?? "open") as "open" | "solved" }));
+}
+
 export function cleanSearch(q: string | undefined | null): string {
   return (q ?? "").replace(/[%_,()*\\"'.:]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
 }

@@ -1,14 +1,17 @@
-import { rowList } from "@/components/posts/post-card";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getUserId } from "@/lib/auth";
-import { cleanSearch } from "@/lib/data";
+import { cleanSearch, getAllTags } from "@/lib/data";
+import { tagSlug } from "@/lib/discover";
 import { hydrateGuides } from "@/lib/guides";
 import { plural } from "@/lib/format";
 import { GuideCard } from "@/components/guides/guide-card";
-import { IconPlus, IconSearch } from "@/components/ui/icons";
-import { btn, input } from "@/components/ui/styles";
+import { IconPlus } from "@/components/ui/icons";
+import { FilterButtons } from "@/components/ui/filter-buttons";
+import { PageHeader } from "@/components/ui/page-header";
+import { SearchField } from "@/components/ui/search-field";
+import { btn, pageBody } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Guides" };
 
@@ -16,79 +19,113 @@ export default async function GuidesPage({ searchParams }: PageProps<"/guides">)
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q : "";
   const sort = sp.sort === "newest" ? "newest" : "upvoted";
+  const tagParam = typeof sp.tag === "string" ? sp.tag : "";
   const supabase = await createClient();
-  const userId = await getUserId();
+  const [userId, allTags, { data: tagRows }] = await Promise.all([
+    getUserId(),
+    getAllTags(),
+    supabase.from("guide_tags").select("guide_id, tag_id"),
+  ]);
+  const uses = (id: string) => (tagRows ?? []).filter((r) => r.tag_id === id).length;
+  const usedTags = allTags.filter((t) => uses(t.id) > 0).sort((a, b) => uses(b.id) - uses(a.id) || a.name.localeCompare(b.name));
+  const activeTag = usedTags.find((t) => tagSlug(t.name) === tagParam);
   let query = supabase.from("guides").select("*");
   const term = cleanSearch(q);
   if (term) query = query.or(`title.ilike.%${term}%,body.ilike.%${term}%`);
+  if (activeTag) query = query.in("id", (tagRows ?? []).filter((r) => r.tag_id === activeTag.id).map((r) => r.guide_id));
   query = sort === "newest" ? query.order("created_at", { ascending: false }) : query.order("upvote_count", { ascending: false });
   const { data } = await query.limit(50);
   const guides = await hydrateGuides(data ?? []);
 
+  const featured = guides.length > 1 ? guides.reduce((a, b) => (b.upvoteCount > a.upvoteCount ? b : a)) : null;
+
+  const activeSlug = activeTag ? tagSlug(activeTag.name) : "";
+  const href = (o: { sort?: string; tag?: string }) => {
+    const p = new URLSearchParams();
+    if (q) p.set("q", q);
+    if ((o.sort ?? sort) !== "upvoted") p.set("sort", o.sort ?? sort);
+    if (o.tag ?? activeSlug) p.set("tag", o.tag ?? activeSlug);
+    return `/guides${p.size ? `?${p}` : ""}`;
+  };
+  const keep = (...pairs: [string, string][]) => pairs.filter(([, v]) => v);
+
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-narrow px-md py-xl sm:px-lg">
-      <div className="flex flex-wrap items-end justify-between gap-md">
-        <h1 className="text-display">Guides</h1>
+    <main id="main" tabIndex={-1}>
+      <PageHeader
+        title="Guides"
+        summary={[
+          "Each guide is a fix that worked, written out step by step by someone who had the same problem.",
+          "Found a step that's wrong or out of date? Open the guide and choose “Suggest an edit”.",
+          "Fixed something yourself? Write it up so the next person can follow along.",
+        ]}
+        wide
+      >
         <Link href={userId ? "/guides/new" : "/sign-in?next=/guides/new"} className={btn.primary}>
           <IconPlus size={18} />
           Write a guide
         </Link>
-      </div>
-      <p className="mt-sm max-w-measure">
-        Step-by-step fixes written by people who&apos;ve solved the problem. Anyone can suggest improvements. Guides are free
-        to use and share.
-      </p>
-      {sp.deleted ? (
-        <p role="status" className="mt-md rounded-sm bg-cerulean-mist px-md py-sm">
-          <span aria-hidden="true">✓ </span>Guide deleted.
-        </p>
-      ) : null}
+      </PageHeader>
+      <div className={pageBody}>
+      <div>
+        {sp.deleted ? (
+          <p role="status" className="mb-lg rounded-sm bg-cerulean-mist px-md py-sm">
+            <span aria-hidden="true">✓ </span>Guide deleted.
+          </p>
+        ) : null}
 
-      <form role="search" action="/guides" className="mt-lg flex flex-wrap items-end gap-sm">
-        <div className="min-w-56 flex-1">
-          <label htmlFor="guide-search" className="font-semibold">
-            Search guides
-          </label>
-          <input id="guide-search" name="q" type="search" defaultValue={q} placeholder="e.g. bigger text" className={`${input} mt-sm`} />
+        <div className="flex flex-wrap items-end gap-x-xl gap-y-md">
+          <form role="search" action="/guides" className="min-w-0 flex-1 basis-80">
+            {keep(["sort", sort === "upvoted" ? "" : sort], ["tag", activeSlug]).map(([k, v]) => (
+              <input key={k} type="hidden" name={k} value={v} />
+            ))}
+            <SearchField key={q} id="guide-search" label="Search guides" defaultValue={q} placeholder="e.g. bigger text" />
+          </form>
+          <FilterButtons
+            action="/guides"
+            name="sort"
+            label="Sort:"
+            tall
+            current={sort}
+            hidden={keep(["q", q], ["tag", activeSlug])}
+            options={[
+              { value: "upvoted", label: "Most upvoted", href: href({ sort: "upvoted" }), say: "Sorted by most upvoted" },
+              { value: "newest", label: "Newest", href: href({ sort: "newest" }), say: "Sorted by newest" },
+            ]}
+          />
         </div>
-        <button type="submit" className={btn.secondary}>
-          <IconSearch size={18} />
-          Search
-        </button>
-      </form>
 
-      <div className="mt-lg flex flex-wrap items-center justify-between gap-md">
-        <p className="text-soil" role="status">
+        {usedTags.length ? (
+          <FilterButtons
+            action="/guides"
+            name="tag"
+            label="Show:"
+            current={activeSlug}
+            hidden={keep(["q", q], ["sort", sort === "upvoted" ? "" : sort])}
+            className="mt-md"
+            limit={7}
+            moreLabel="More tags"
+            lessLabel="Fewer tags"
+            options={[
+              { value: "", label: "All", href: href({ tag: "" }), say: "Showing all guides" },
+              ...usedTags.map((t) => ({
+                value: tagSlug(t.name),
+                label: t.name,
+                href: href({ tag: tagSlug(t.name) }),
+                say: `Showing guides about ${t.name}`,
+              })),
+            ]}
+          />
+        ) : null}
+
+        <p className="mt-lg text-soil" role="status">
           {q ? `${plural(guides.length, "guide")} for “${q}”` : plural(guides.length, "guide")}
         </p>
-        <nav aria-label="Sort guides">
-          <ul className="flex gap-xs rounded-sm bg-wood-soft p-xs">
-            {(
-              [
-                ["upvoted", "Most upvoted"],
-                ["newest", "Newest"],
-              ] as const
-            ).map(([v, label]) => {
-              const p = new URLSearchParams();
-              if (q) p.set("q", q);
-              if (v !== "upvoted") p.set("sort", v);
-              return (
-                <li key={v}>
-                  <Link href={`/guides${p.size ? `?${p}` : ""}`} aria-current={sort === v ? "page" : undefined} className={`flex min-h-target items-center rounded-sm px-md no-underline transition-colors duration-150 ${sort === v ? "bg-card font-semibold text-ink shadow-[0_1px_2px_rgb(35_24_21/0.12)]" : "text-soil hover:text-ink"}`}>
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </div>
 
       {guides.length ? (
-        <ul className={`mt-md ${rowList}`}>
-          {guides.map((g) => (
-            <li key={g.id}>
-              <GuideCard guide={g} signedIn={Boolean(userId)} headingLevel="h2" />
+        <ul className="mt-md grid gap-lg pr-[9px] pb-[9px] md:grid-cols-2">
+          {[...(featured ? [featured] : []), ...guides.filter((g) => g !== featured)].map((g) => (
+            <li key={g.id} className={g === featured ? "md:col-span-2" : undefined}>
+              <GuideCard guide={g} signedIn={Boolean(userId)} headingLevel="h2" featured={g === featured} />
             </li>
           ))}
         </ul>
@@ -100,6 +137,8 @@ export default async function GuidesPage({ searchParams }: PageProps<"/guides">)
           </p>
         </div>
       )}
+      </div>
+      </div>
     </main>
   );
 }

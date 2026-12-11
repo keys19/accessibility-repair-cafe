@@ -7,6 +7,7 @@ import { TextArea, TextField } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { input } from "@/components/ui/styles";
 import { ScreenshotField } from "./screenshot-field";
+import type { PostImage } from "@/lib/images";
 import { TagPicker, type PickerTag } from "./tag-picker";
 
 export type AskInitial = {
@@ -16,8 +17,7 @@ export type AskInitial = {
   tagIds: string[];
   communityId: string | null;
   isAnonymous: boolean;
-  screenshotUrl: string | null;
-  screenshotAlt: string;
+  images: PostImage[];
 };
 
 function Step({ n, children }: { n: number; children: React.ReactNode }) {
@@ -139,7 +139,7 @@ export function AskForm({
       </Step>
 
       <Step n={4}>
-        <ScreenshotField userId={userId} initialUrl={initial.screenshotUrl} initialAlt={values.screenshot_alt ?? initial.screenshotAlt} altError={fields.screenshot_alt} />
+        <ScreenshotField userId={userId} initial={initial.images} values={values.image_alts ? (JSON.parse(values.image_alts) as string[]) : undefined} errors={fields} />
       </Step>
 
       <Step n={5}>

@@ -4,17 +4,19 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/auth";
 import { hydrateGuides } from "@/lib/guides";
+import { getRelatedPosts } from "@/lib/data";
 import { discoverHref } from "@/lib/discover";
 import { fullDate, timeAgo } from "@/lib/format";
 import { decideEdit, deleteGuide } from "@/app/actions/guides";
 import { RoleBadge } from "@/components/posts/badges";
 import { SaveButton } from "@/components/posts/save-button";
 import { UpvoteButton } from "@/components/posts/upvote-button";
+import { RelatedSidebar } from "@/components/posts/related-sidebar";
 import { ConfirmDelete } from "@/components/post-page/confirm-delete";
 import { SuggestEdit } from "@/components/guides/suggest-edit";
 import { IconBook, IconCheck, IconClose, IconEdit, IconClock } from "@/components/ui/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { btn } from "@/components/ui/styles";
+import { btn, pageMain } from "@/components/ui/styles";
 
 async function getGuide(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
@@ -55,9 +57,15 @@ export default async function GuidePage({ params, searchParams }: PageProps<"/gu
     ? await supabase.from("posts_public").select("id, title").eq("id", guide.sourcePostId).maybeSingle()
     : { data: null };
   const steps = row.body.split("\n");
+  const related = (await getRelatedPosts(guide.tagIds)).filter((p) => p.id !== guide.sourcePostId);
+  const stepLinks = steps
+    .map((line, i) => ({ href: `#step-${i}`, label: line.trim() }))
+    .filter((s) => /^\d+[.)]\s/.test(s.label));
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-narrow px-md py-xl sm:px-lg">
+    <main id="main" tabIndex={-1} className={pageMain}>
+      <div className="grid gap-2xl lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="max-w-narrow">
       <nav aria-label="Breadcrumb" className="mb-md text-label">
         <Link href="/guides">Guides</Link>
       </nav>
@@ -77,7 +85,7 @@ export default async function GuidePage({ params, searchParams }: PageProps<"/gu
 
       <article aria-labelledby="guide-title" className="flex flex-col gap-md">
         <p className="inline-flex items-center gap-xs self-start rounded-sm bg-cerulean px-sm py-[2px] text-label text-on-cerulean">
-          <IconBook size={14} />
+          <IconBook size="1.25em" className="shrink-0" />
           Guide
         </p>
         <h1 id="guide-title" className="text-post-title">
@@ -109,7 +117,7 @@ export default async function GuidePage({ params, searchParams }: PageProps<"/gu
         ) : null}
 
         <div className="rounded-sm bg-wood-soft px-lg py-xl">
-          {steps.map((line, i) => (line.trim() ? <p key={i} className="prose-plain">{line}</p> : <br key={i} />))}
+          {steps.map((line, i) => (line.trim() ? <p key={i} id={`step-${i}`} className="prose-plain scroll-mt-lg">{line}</p> : <br key={i} />))}
         </div>
 
         <div className="flex flex-wrap items-center gap-md border-y border-hairline py-md">
@@ -194,6 +202,13 @@ export default async function GuidePage({ params, searchParams }: PageProps<"/gu
           <Link href={`/sign-in?next=/guides/${guide.id}`}>Sign in</Link> to suggest an edit to this guide.
         </p>
       ) : null}
+      </div>
+      <RelatedSidebar
+        steps={stepLinks}
+        related={related}
+        askHref={`/ask?${guide.tagIds.map((t) => `tag=${t}`).join("&")}`}
+      />
+      </div>
     </main>
   );
 }
