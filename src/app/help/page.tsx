@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { pageMain } from "@/components/ui/styles";
+import { PageHeader } from "@/components/ui/page-header";
+import { pageBody } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Help" };
 
@@ -140,11 +141,10 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
 
 export default function HelpPage() {
   return (
-    <main id="main" tabIndex={-1} className={pageMain}>
-      <h1 className="text-display">Help</h1>
-      <p className="mt-sm max-w-measure">How to find fixes, ask for help and get the most out of Common Ground.</p>
-
-      <div className="mt-xl grid gap-xl lg:grid-cols-[260px_minmax(0,1fr)]">
+    <main id="main" tabIndex={-1}>
+      <PageHeader title="Help" summary={["How to find fixes, ask for help and get the most out of Common Ground."]} />
+      <div className={pageBody}>
+      <div className="grid gap-xl lg:grid-cols-[260px_minmax(0,1fr)]">
         <nav aria-labelledby="help-contents" className="self-start lg:sticky lg:top-lg">
           <h2 id="help-contents" className="text-title font-bold">
             On this page
@@ -179,6 +179,7 @@ export default function HelpPage() {
             </p>
           </section>
         </div>
+      </div>
       </div>
     </main>
   );

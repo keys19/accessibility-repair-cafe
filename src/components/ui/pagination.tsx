@@ -22,7 +22,7 @@ export function Pagination({ page, pageCount, href }: { page: number; pageCount:
             {p === page ? (
               <span
                 aria-current="page"
-                className="flex min-h-target min-w-target items-center justify-center rounded-sm bg-ink font-semibold text-on-dark"
+                className="flex min-h-target min-w-target items-center justify-center rounded-sm border border-control bg-cerulean font-semibold text-on-cerulean"
               >
                 <span className="sr-only">Page </span>
                 {p}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Form from "next/form";
-import { btn, input, pageMain } from "@/components/ui/styles";
+import { SearchField } from "@/components/ui/search-field";
+import { pageMain } from "@/components/ui/styles";
 
 export default function NotFound() {
   return (
@@ -14,15 +15,7 @@ export default function NotFound() {
         </p>
 
         <Form action="/discover" className="mt-lg" role="search" aria-label="Search for a fix">
-          <label htmlFor="nf-q" className="font-semibold">
-            Search for a fix instead
-          </label>
-          <div className="mt-sm flex flex-wrap gap-sm">
-            <input id="nf-q" name="q" type="search" placeholder="Describe the problem in your own words" className={`${input} min-w-0 flex-1 basis-64`} />
-            <button type="submit" className={btn.primary}>
-              Search
-            </button>
-          </div>
+          <SearchField id="nf-q" label="Search for a fix instead" placeholder="Describe the problem in your own words" />
         </Form>
 
         <h2 className="mt-xl text-title">Or go to</h2>

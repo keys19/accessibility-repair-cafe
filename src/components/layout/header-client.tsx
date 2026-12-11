@@ -1,10 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { signOut } from "@/app/actions/auth";
-import { IconPlus, IconSearch } from "@/components/ui/icons";
+import { IconPlus } from "@/components/ui/icons";
+import { SearchField } from "@/components/ui/search-field";
+import { btn } from "@/components/ui/styles";
 import { AccountMenu, Avatar, accountLinks, type HeaderUser } from "./account-menu";
 
 const NAV_LINKS = [
@@ -22,23 +25,7 @@ function isCurrent(pathname: string, href: string) {
 function SearchForm({ id }: { id: string }) {
   return (
     <form action="/discover" method="get" role="search" className="flex w-full min-w-0">
-      <label htmlFor={id} className="sr-only">
-        Search posts and guides
-      </label>
-      <input
-        id={id}
-        name="q"
-        type="search"
-        placeholder="Search posts and guides"
-        className="min-h-target w-full min-w-0 rounded-l-sm border border-r-0 border-awning-soil bg-[#fffefa] px-md text-body text-awning-ink placeholder:text-awning-soil"
-      />
-      <button
-        type="submit"
-        className="flex min-h-target min-w-target items-center justify-center rounded-r-sm border border-awning-soil bg-[#fffefa] text-awning-soil hover:bg-awning-wood"
-      >
-        <IconSearch />
-        <span className="sr-only">Search</span>
-      </button>
+      <SearchField id={id} label="Search posts and guides" labelHidden placeholder="Search" size="compact" className="w-full" />
     </form>
   );
 }
@@ -101,18 +88,18 @@ export function HeaderClient({ user }: { user: HeaderUser | null }) {
   return (
     <header className="relative z-30">
       <div className="awning">
-        <div className="mx-auto flex max-w-site flex-wrap items-center justify-between gap-x-md gap-y-sm px-md py-md sm:px-lg xl:gap-x-sm">
+        <div className="mx-auto flex max-w-site flex-wrap items-center justify-between gap-x-md gap-y-sm px-md py-sm sm:px-lg xl:flex-nowrap">
           <Link
             href="/"
-            className="mr-auto flex min-h-target items-center gap-sm text-title font-semibold text-awning-soil no-underline xl:mr-0 xl:text-[1.25rem]"
+            className="mr-auto flex min-h-target shrink-0 items-center gap-sm text-title font-semibold text-awning-soil no-underline xl:mr-0 xl:text-[1.25rem]"
           >
-            <span aria-hidden="true" className="block size-8 shrink-0 bg-awning-soil" />
+            <Image src="/brand/navbar/navbar-icon.svg" alt="" width={36} height={36} unoptimized className="shrink-0" />
             Common Ground
           </Link>
 
-          <nav aria-label="Main" className="hidden xl:block">
+          <nav aria-label="Main" className="hidden shrink-0 xl:block">
             <ul className="flex items-center gap-xs">
-              {NAV_LINKS.map((link) => (
+              {[...NAV_LINKS, { href: "/help", label: "Help" } as const].map((link) => (
                 <li key={link.href}>
                   <NavLink {...link} current={isCurrent(pathname, link.href)} />
                 </li>
@@ -120,27 +107,19 @@ export function HeaderClient({ user }: { user: HeaderUser | null }) {
             </ul>
           </nav>
 
-          <div className="hidden min-w-56 max-w-search flex-1 xl:flex">
+          <div className="ml-auto hidden min-w-40 max-w-search flex-1 pl-lg xl:flex">
             <SearchForm id={desktopSearchId} />
           </div>
 
           <Link
-            href="/help"
-            aria-current={isCurrent(pathname, "/help") ? "page" : undefined}
-            className="hidden min-h-target items-center px-sm font-semibold text-awning-ink no-underline hover:underline xl:flex"
-          >
-            Help
-          </Link>
-
-          <Link
             href="/ask"
-            className="hidden min-h-target items-center gap-xs bg-awning-soil px-lg font-semibold text-awning-wood no-underline hover:bg-awning-ink sm:flex"
+            className={`${btn.header} shrink-0 max-sm:hidden`}
           >
             <IconPlus size={18} />
             Ask a question
           </Link>
 
-          <div className="hidden xl:block">
+          <div className="hidden shrink-0 xl:block">
             {user ? (
               <AccountMenu user={user} />
             ) : (
@@ -190,13 +169,13 @@ export function HeaderClient({ user }: { user: HeaderUser | null }) {
             <div className="flex flex-wrap items-center gap-md border-t border-hairline pt-md">
               <Link
                 href="/ask"
-                className="flex min-h-target items-center gap-xs bg-awning-soil px-lg font-semibold text-awning-wood no-underline sm:hidden"
+                className={`${btn.primary} sm:hidden`}
               >
                 <IconPlus size={18} />
                 Ask a question
               </Link>
               {user ? null : (
-                <Link href={signInHref} className="flex min-h-target items-center px-sm font-semibold text-sceptre underline underline-offset-4">
+                <Link href={signInHref} className={btn.link}>
                   Sign in
                 </Link>
               )}

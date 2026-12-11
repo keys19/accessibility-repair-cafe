@@ -4,12 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getUserId } from "@/lib/auth";
-import { getAllTags, getCommunities, type MemberRole } from "@/lib/data";
+import { getAllTags, getCommunities, getRelatedPosts, type MemberRole } from "@/lib/data";
 import { discoverHref } from "@/lib/discover";
 import { fullDate, plural, timeAgo } from "@/lib/format";
 import { RoleBadge } from "@/components/posts/badges";
 import { SaveButton } from "@/components/posts/save-button";
 import { UpvoteButton } from "@/components/posts/upvote-button";
+import { RelatedSidebar } from "@/components/posts/related-sidebar";
 import { CommentForm, OpenReplyLink } from "@/components/post-page/comment-form";
 import { CommentThread, type CommentView } from "@/components/post-page/comment-thread";
 import { BackToResults } from "@/components/post-page/back-to-results";
@@ -52,9 +53,10 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
   const supabase = await createClient();
   const userId = await getUserId();
   const signedIn = Boolean(userId);
-  const [tags, communities, { data: commentRows }, { data: guide }] = await Promise.all([
+  const [tags, communities, related, { data: commentRows }, { data: guide }] = await Promise.all([
     getAllTags(),
     getCommunities(),
+    getRelatedPosts(post.tag_ids ?? [], post.id),
     supabase.from("comments_public").select("*").eq("post_id", post.id).order("created_at"),
     supabase.from("guides").select("id, title").eq("source_post_id", post.id).limit(1).maybeSingle(),
   ]);
@@ -127,6 +129,7 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
 
   return (
     <main id="main" tabIndex={-1} className={pageMain}>
+      <div className="grid gap-2xl lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="max-w-narrow">
       <ViewCounter postId={post.id} />
 
@@ -386,6 +389,12 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
           <CommentForm postId={post.id} section={section} signedIn={signedIn} />
         </div>
       </section>
+      </div>
+      <RelatedSidebar
+        guide={guide}
+        related={related}
+        askHref={`/ask?${postTags.map((t) => `tag=${t.id}`).join("&")}`}
+      />
       </div>
     </main>
   );

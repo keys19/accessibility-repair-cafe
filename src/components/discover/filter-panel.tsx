@@ -190,7 +190,7 @@ export function FilterPanel({
         </h2>
         <div className="flex items-center gap-sm">
           {sheetOpen ? null : (
-            <Link href={discoverHref({ q: filters.q, sort: filters.sort }, action, extraParams)} className={btn.text}>
+            <Link href={discoverHref({ q: filters.q, sort: filters.sort }, action, extraParams)} className={btn.link}>
               Clear all
             </Link>
           )}
@@ -249,7 +249,7 @@ export function FilterPanel({
         const more = flat.length - visible.length;
         return (
           <fieldset key={group.kind} className="border-t border-hairline pt-md">
-            <legend className="float-left mb-xs w-full text-meta text-soil">{group.label}</legend>
+            <legend className="float-left mb-xs w-full font-semibold text-ink">{group.label}</legend>
             <div className="clear-both">{visible.map(({ tag, depth }) => renderOption(tag, depth))}</div>
             {!findLower && (more > 0 || expanded[group.kind]) ? (
               <button
@@ -266,7 +266,7 @@ export function FilterPanel({
       })}
 
       <fieldset className="border-t border-hairline pt-md">
-        <legend className="float-left mb-xs w-full text-meta text-soil">Status</legend>
+        <legend className="float-left mb-xs w-full font-semibold text-ink">Status</legend>
         <div className="clear-both">
           {statuses.map(({ value, label }) => (
             <label key={value} className="-mx-sm flex min-h-target cursor-pointer items-center gap-sm rounded-sm px-sm transition-colors duration-150 hover:bg-wood">

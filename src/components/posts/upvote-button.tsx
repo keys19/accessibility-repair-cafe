@@ -3,13 +3,11 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { toggleUpvote } from "@/app/actions/engage";
-import { IconCheck, IconUp } from "@/components/ui/icons";
+import { IconCheck, IconToggleCheck, IconUp } from "@/components/ui/icons";
+import { btn } from "@/components/ui/styles";
 import { signInHref, useHerePath } from "@/lib/client/here";
 
-const shape =
-  "relative inline-flex min-h-8 items-center gap-xs rounded-sm px-sm text-label font-semibold tabular-nums no-underline transition-[background-color,color,box-shadow] duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-[6px] before:content-['']";
-const idle = "text-soil shadow-[inset_0_0_0_1px_var(--cg-hairline)] hover:bg-wood-soft hover:text-ink active:bg-wood";
-const on = "bg-[color-mix(in_srgb,var(--cg-sceptre)_10%,transparent)] text-sceptre shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--cg-sceptre)_35%,transparent)]";
+const shape = `${btn.filterSmall} font-semibold tabular-nums`;
 
 /**
  * A small inline vote: ↑ 3. It changes the moment you press it and quietly
@@ -40,13 +38,17 @@ export function UpvoteButton({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
+  const word = itemType === "comment" ? null : "Upvote";
+  const people = `${state.count} ${state.count === 1 ? "person" : "people"}`;
   const spoken = worked
     ? `${state.count} ${state.count === 1 ? "person says" : "people say"} this worked`
-    : `${state.count} ${state.count === 1 ? "upvote" : "upvotes"}`;
+    : word
+      ? `${word}, ${people}`
+      : `${state.count} ${state.count === 1 ? "upvote" : "upvotes"}`;
 
   const face = (
     <>
-      {worked ? (state.upvoted ? <IconCheck size={16} /> : null) : <IconUp size={16} />}
+      {worked ? (state.upvoted ? <IconCheck size={16} /> : null) : state.upvoted ? <IconToggleCheck compact /> : <IconUp size={16} strokeWidth={2.5} />}
       {worked ? <span>Worked for me</span> : null}
       {/* On a fix, a thin line keeps the count apart from the words */}
       <span key={state.count} className={`cg-arrive inline-block min-w-[1ch] ${worked ? "ml-xs border-l border-current/30 pl-sm" : ""}`}>
@@ -57,7 +59,7 @@ export function UpvoteButton({
 
   if (!signedIn) {
     return (
-      <Link href={signInHref(here)} className={`${shape} ${idle}`} aria-label={`${spoken}. Sign in to ${worked ? "say this worked for you" : `upvote this ${noun}`}`}>
+      <Link href={signInHref(here)} className={shape} aria-label={`${spoken}. Sign in to ${worked ? "say this worked for you" : `upvote this ${noun}`}`}>
         {face}
       </Link>
     );
@@ -68,7 +70,7 @@ export function UpvoteButton({
       <button
         type="button"
         aria-pressed={state.upvoted}
-        aria-label={worked ? `This worked for me. ${spoken}` : `Upvote this ${noun}, ${spoken}`}
+        aria-label={worked ? `This worked for me. ${spoken}` : word ? spoken : `Upvote this ${noun}, ${spoken}`}
         onClick={() => {
           if (pending) return;
           const previous = state;
@@ -83,7 +85,7 @@ export function UpvoteButton({
             }
           });
         }}
-        className={`${shape} ${state.upvoted ? on : idle}`}
+        className={shape}
       >
         {face}
       </button>

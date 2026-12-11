@@ -6,12 +6,15 @@ import {
   discoverHref,
   PAGE_SIZE,
   sortCandidates,
+  SORTS,
+  tagSlug,
   STATUS_OPTIONS,
   tagGroups,
   type Candidate,
   type Filters,
 } from "@/lib/discover";
 import { PostCard, rowList } from "@/components/posts/post-card";
+import { FilterButtons } from "@/components/ui/filter-buttons";
 import { FocusHeading } from "@/components/ui/focus-on-mount";
 import { IconClose, IconHide, IconPlus } from "@/components/ui/icons";
 import { Pagination } from "@/components/ui/pagination";
@@ -55,6 +58,7 @@ export async function DiscoverResults({
 
   return (
     <div className="flex flex-col gap-md">
+      <div className="flex flex-wrap items-center justify-between gap-x-lg gap-y-sm">
       <FocusHeading className="font-normal text-soil">
         {total === 0
           ? candidates.length === 0 && !filters.q
@@ -70,6 +74,28 @@ export async function DiscoverResults({
                 ? <>{plural(total, "post")} {total === 1 ? "matches" : "match"} your filters{filters.q ? <> and “{filters.q}”</> : null}</>
                 : `Showing all ${plural(total, "post")}`}
       </FocusHeading>
+      {total > 0 ? (
+        <FilterButtons
+          action="/discover"
+          name="sort"
+          label="Sort:"
+          compact
+          current={filters.sort}
+          hidden={[
+            ...(filters.q ? [["q", filters.q] as [string, string]] : []),
+            ...filters.tags.map((t): [string, string] => ["tag", tagSlug(tagById.get(t)?.name ?? t)]),
+            ...filters.hide.map((t): [string, string] => ["hide", tagSlug(tagById.get(t)?.name ?? t)]),
+            ...(filters.status !== "all" ? [["status", filters.status] as [string, string]] : []),
+          ]}
+          options={SORTS.filter((s) => s.value !== "replies").map((s) => ({
+            value: s.value,
+            label: s.label,
+            href: discoverHref({ ...filters, sort: s.value, page: 1 }),
+            say: `Sorted by ${s.label.toLowerCase()}`,
+          }))}
+        />
+      ) : null}
+      </div>
 
       {hasFilters || filters.q ? (
         <ul className="flex flex-wrap gap-sm" aria-label="Active filters">
