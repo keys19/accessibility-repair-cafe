@@ -4,23 +4,26 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getUserId } from "@/lib/auth";
-import { getAllTags, getCommunities, type MemberRole } from "@/lib/data";
+import { getAllTags, getCommunities, getRelatedPosts, type MemberRole } from "@/lib/data";
 import { discoverHref } from "@/lib/discover";
+import { readImages } from "@/lib/images";
 import { fullDate, plural, timeAgo } from "@/lib/format";
-import { RoleBadge, StatusBadge } from "@/components/posts/badges";
+import { RoleBadge } from "@/components/posts/badges";
 import { SaveButton } from "@/components/posts/save-button";
 import { UpvoteButton } from "@/components/posts/upvote-button";
+import { RelatedSidebar } from "@/components/posts/related-sidebar";
 import { CommentForm, OpenReplyLink } from "@/components/post-page/comment-form";
 import { CommentThread, type CommentView } from "@/components/post-page/comment-thread";
 import { BackToResults } from "@/components/post-page/back-to-results";
 import { ConfirmDelete } from "@/components/post-page/confirm-delete";
 import { ReportButton } from "@/components/post-page/report-button";
 import { StatusToggle } from "@/components/post-page/status-toggle";
+import { LiveStatusBadge } from "@/components/post-page/live-status-badge";
 import { ViewCounter } from "@/components/post-page/view-counter";
 import { deletePost } from "@/app/actions/posts";
 import { Avatar } from "@/components/ui/avatar";
 import { IconBook, IconChat, IconCheck, IconEdit, IconImage, IconClock, IconEye } from "@/components/ui/icons";
-import { btn } from "@/components/ui/styles";
+import { btn, pageMain } from "@/components/ui/styles";
 
 // Fix comes first: it's what most people are here for.
 const SECTIONS = [
@@ -51,9 +54,10 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
   const supabase = await createClient();
   const userId = await getUserId();
   const signedIn = Boolean(userId);
-  const [tags, communities, { data: commentRows }, { data: guide }] = await Promise.all([
+  const [tags, communities, related, { data: commentRows }, { data: guide }] = await Promise.all([
     getAllTags(),
     getCommunities(),
+    getRelatedPosts(post.tag_ids ?? [], post.id),
     supabase.from("comments_public").select("*").eq("post_id", post.id).order("created_at"),
     supabase.from("guides").select("id, title").eq("source_post_id", post.id).limit(1).maybeSingle(),
   ]);
@@ -123,9 +127,15 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
   const status = (post.status ?? "open") as "open" | "solved";
   const deleteThis = deletePost.bind(null, post.id);
   const authorName = post.author_name ?? "Former member";
+  // Pictures come from posts_public.images; posts from before that keep their single screenshot
+  const listed = readImages(post.images);
+  const images =
+    listed.length || !post.screenshot_url ? listed : [{ url: post.screenshot_url, alt: post.screenshot_alt ?? "" }];
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-narrow px-md pt-lg pb-2xl sm:px-lg">
+    <main id="main" tabIndex={-1} className={pageMain}>
+      <div className="grid gap-2xl lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="max-w-narrow">
       <ViewCounter postId={post.id} />
 
       <nav aria-label="Breadcrumb" className="mb-lg">
@@ -152,6 +162,9 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
           <div>
             <p className="font-semibold">{sp.posted ? "Your question is posted." : "Your changes are saved."}</p>
             {sp.posted ? <p>People who&apos;ve had the same problem can now find it and reply. Replies show up below.</p> : null}
+            {sp.images === "failed" ? (
+              <p className="font-semibold">Your pictures didn&apos;t save. Choose Edit to add them again.</p>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -164,7 +177,7 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
 
       <article aria-labelledby="post-title">
         <div className="flex flex-wrap items-center gap-sm">
-          <StatusBadge status={status} />
+          <LiveStatusBadge status={status} />
           {post.type && post.type !== "question" ? (
             <span className="text-meta text-soil">{post.type === "discussion" ? "Discussion" : "Feature request"}</span>
           ) : null}
@@ -190,24 +203,30 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
 
         {post.body ? <div className="prose-plain mt-lg text-body">{post.body}</div> : null}
 
-        {post.screenshot_url ? (
-          <figure className="mt-lg inline-flex max-w-full flex-col rounded-sm bg-wood-soft p-sm">
-            <Image
-              src={post.screenshot_url}
-              alt={post.screenshot_alt ?? "Screenshot from the person asking"}
-              width={1200}
-              height={900}
-              sizes="(max-width: 768px) 100vw, 768px"
-              className="h-[min(480px,60vh)] w-auto max-w-full rounded-sm object-contain"
-            />
-            <figcaption className="mt-sm flex flex-wrap items-center justify-between gap-x-md px-xs text-meta text-soil">
-              {post.screenshot_alt ? <span>{post.screenshot_alt}</span> : <span>Screenshot</span>}
-              <a href={post.screenshot_url} className={btn.quiet}>
-                <IconImage size={16} />
-                Full size<span className="sr-only"> screenshot</span>
-              </a>
-            </figcaption>
-          </figure>
+        {images.length ? (
+          <ul aria-label={images.length > 1 ? `${images.length} screenshots` : "Screenshot"} className={`mt-lg grid gap-md ${images.length > 1 ? "sm:grid-cols-2" : ""}`}>
+            {images.map((img, i) => (
+              <li key={img.url}>
+                <figure className="flex h-full max-w-full flex-col rounded-sm bg-wood-soft p-sm">
+                  <Image
+                    src={img.url}
+                    alt={img.alt || "Screenshot from the person asking"}
+                    width={1200}
+                    height={900}
+                    sizes={images.length > 1 ? "(max-width: 640px) 100vw, 384px" : "(max-width: 768px) 100vw, 768px"}
+                    className={`${images.length > 1 ? "h-56" : "h-[min(480px,60vh)]"} w-auto max-w-full self-start rounded-sm object-contain`}
+                  />
+                  <figcaption className="mt-auto flex flex-wrap items-center justify-between gap-x-md px-xs pt-sm text-meta text-soil">
+                    <span>{img.alt || "Screenshot"}</span>
+                    <a href={img.url} className={btn.quiet}>
+                      <IconImage size={16} />
+                      Full size<span className="sr-only"> screenshot {images.length > 1 ? i + 1 : ""}</span>
+                    </a>
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
         ) : null}
 
         {postTags.length ? (
@@ -384,6 +403,13 @@ export default async function PostPage({ params, searchParams }: PageProps<"/pos
           <CommentForm postId={post.id} section={section} signedIn={signedIn} />
         </div>
       </section>
+      </div>
+      <RelatedSidebar
+        guide={guide}
+        related={related}
+        askHref={`/ask?${postTags.map((t) => `tag=${t.id}`).join("&")}`}
+      />
+      </div>
     </main>
   );
 }

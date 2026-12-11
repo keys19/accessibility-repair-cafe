@@ -40,16 +40,24 @@ export function SaveButton({
   const titleId = useId();
   const folderInputId = useId();
 
-  const buttonClass = withLabel ? btn.quiet : `${btn.icon} text-soil hover:text-ink`;
+  const buttonClass = withLabel ? btn.quiet : "save-ribbon absolute -top-[8px] right-[11px] z-10 inline-flex min-w-target justify-center rounded-sm pb-xs disabled:opacity-60";
+  const noun = itemType === "guide" ? "guide" : "post";
+  const ribbon = (
+    <svg aria-hidden="true" focusable="false" width="22" height="48" viewBox="0 0 22 48">
+      <path className="ribbon-body" d="M2 6a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v40l-9-7-9 7z" />
+      <path className="ribbon-fold" d="M3 6.5V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v.5q-8 2-16 0z" />
+      <path className="ribbon-check" d="M6.5 21l3 3 5.5-6.5" />
+    </svg>
+  );
 
   if (!signedIn) {
     return (
       <Link
         href={signInHref(here)}
         className={`${buttonClass} no-underline`}
-        aria-label={withLabel ? undefined : `Save “${itemTitle}”. Sign in first`}
+        aria-label={withLabel ? undefined : `Save ${noun}: “${itemTitle}”. Sign in first`}
       >
-        <IconBookmark size={withLabel ? 16 : 20} />
+        {withLabel ? <IconBookmark size={16} /> : ribbon}
         {withLabel ? "Save" : null}
       </Link>
     );
@@ -118,18 +126,27 @@ export function SaveButton({
         type="button"
         onClick={open}
         disabled={pending}
-        aria-label={withLabel ? undefined : saved ? `Saved: “${itemTitle}”. Change folders or unsave` : `Save “${itemTitle}”`}
+        aria-label={withLabel ? undefined : saved ? `Saved: “${itemTitle}”. Change folders or unsave` : `Save ${noun}: “${itemTitle}”`}
+        aria-pressed={withLabel ? undefined : saved}
         aria-haspopup="dialog"
         className={buttonClass}
       >
-        <IconBookmark filled={saved} size={withLabel ? 16 : 20} />
+        {withLabel ? <IconBookmark filled={saved} size={16} /> : ribbon}
         {withLabel ? (saved ? "Saved" : "Save") : null}
       </button>
-      {error && !sheet ? (
-        <p role="alert" className="text-label text-sceptre">
-          {error}
+      {withLabel ? (
+        error && !sheet ? (
+          <p role="alert" className="text-label text-sceptre">
+            {error}
+          </p>
+        ) : null
+      ) : (
+        <p role="status" className="absolute top-[4px] right-[62px] z-10 max-w-[min(15rem,60%)] text-right">
+          {error && !sheet ? (
+            <span className="inline-block rounded-sm border-2 border-ink bg-card px-sm py-xs text-left text-label text-ink">{error}</span>
+          ) : null}
         </p>
-      ) : null}
+      )}
 
       <dialog ref={dialogRef} aria-labelledby={titleId} className="cg-dialog" onClose={() => {
           const folders = sheet?.folders.filter((f) => f.checked).map((f) => f.name) ?? [];

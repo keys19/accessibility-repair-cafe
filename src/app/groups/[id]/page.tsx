@@ -10,7 +10,7 @@ import { GroupForm } from "@/components/groups/group-form";
 import { PostCard, rowList } from "@/components/posts/post-card";
 import { IconCheck, IconPlus } from "@/components/ui/icons";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { btn } from "@/components/ui/styles";
+import { btn, pageMain } from "@/components/ui/styles";
 
 async function getGroup(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
@@ -52,7 +52,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/gr
   const rules = (group.rules ?? "").split("\n").map((r) => r.trim()).filter(Boolean);
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-site px-md py-xl sm:px-lg">
+    <main id="main" tabIndex={-1} className={pageMain}>
       <p className="mb-sm">
         <Link href="/groups">All groups</Link>
       </p>

@@ -1,6 +1,7 @@
 "use server";
 
 import { capitalFirst } from "@/lib/format";
+import { IMAGE_PATH, MAX_IMAGES, storagePath, type PostImage } from "@/lib/images";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -123,11 +124,18 @@ export async function deletePost(postId: string) {
   const userId = await getUserId();
   if (!userId) redirect(`/sign-in?next=/posts/${postId}`);
   const supabase = await createClient();
-  const { data: post } = await supabase.from("posts").select("screenshot_url").eq("id", postId).maybeSingle();
+  const [{ data: post }, { data: images }] = await Promise.all([
+    supabase.from("posts").select("screenshot_url").eq("id", postId).maybeSingle(),
+    supabase.from("post_images").select("url").eq("post_id", postId),
+  ]);
   const { error } = await supabase.from("posts").delete().eq("id", postId);
   if (error) redirect(`/posts/${postId}?error=delete`);
-  const path = post?.screenshot_url?.split("/storage/v1/object/public/screenshots/")[1];
-  if (path) await supabase.storage.from("screenshots").remove([decodeURIComponent(path)]);
+  // Pictures go with the post
+  const paths = [post?.screenshot_url, ...(images ?? []).map((i) => i.url)]
+    .filter((u): u is string => Boolean(u))
+    .map(storagePath)
+    .filter((p): p is string => Boolean(p));
+  if (paths.length) await supabase.storage.from("screenshots").remove([...new Set(paths)]);
   revalidatePath("/discover");
   redirect("/discover?deleted=1");
 }
@@ -141,8 +149,7 @@ type PostInput = {
   body: string;
   communityId: string | null;
   isAnonymous: boolean;
-  screenshotUrl: string | null;
-  screenshotAlt: string | null;
+  images: PostImage[];
   tagIds: string[];
 };
 
@@ -151,26 +158,29 @@ function readPostForm(formData: FormData): { input: PostInput; fields: Record<st
   const title = String(formData.get("title") ?? "").trim();
   const body = String(formData.get("body") ?? "").trim();
   const communityRaw = String(formData.get("community_id") ?? "");
-  const screenshotUrl = String(formData.get("screenshot_url") ?? "").trim() || null;
-  const screenshotAlt = String(formData.get("screenshot_alt") ?? "").trim() || null;
+  const urls = formData.getAll("image_url").map((u) => String(u).trim());
+  const alts = formData.getAll("image_alt").map((a) => String(a).trim());
+  const images: PostImage[] = urls.map((url, i) => ({ url, alt: alts[i] ?? "" })).filter((img) => img.url);
   const tagIds = [...new Set(formData.getAll("tag").map(String).filter((t) => uuid.test(t)))];
 
   const fields: Record<string, string> = {};
   if (title.length < 3) fields.title = "Write a short sentence about what's going wrong (at least 3 characters).";
   if (title.length > 200) fields.title = "Keep this part under 200 characters. Put the rest in the details box.";
   if (body.length > 20000) fields.body = "That's very long. Keep it under 20,000 characters.";
-  if (screenshotUrl && !screenshotAlt) fields.screenshot_alt = "Describe the screenshot in a few words, so people using screen readers know what it shows.";
-  if (screenshotAlt && screenshotAlt.length > 300) fields.screenshot_alt = "Keep the description under 300 characters.";
-  if (screenshotUrl && !screenshotUrl.includes("/storage/v1/object/public/screenshots/")) fields.screenshot_alt = "That screenshot didn't upload properly. Remove it and try again.";
-
+  if (images.length > MAX_IMAGES) fields.images = `A post can have up to ${MAX_IMAGES} pictures. Remove one and try again.`;
+  images.forEach((img, i) => {
+    const key = `image_alt_${i}`;
+    if (!img.url.includes(IMAGE_PATH)) fields[key] = "This picture didn't upload properly. Remove it and add it again.";
+    else if (!img.alt) fields[key] = "Describe this picture in a few words, so people using screen readers know what it shows.";
+    else if (img.alt.length > 300) fields[key] = "Keep the description under 300 characters.";
+  });
   return {
     input: {
       title,
       body,
       communityId: uuid.test(communityRaw) ? communityRaw : null,
       isAnonymous: formData.get("is_anonymous") === "on",
-      screenshotUrl,
-      screenshotAlt: screenshotUrl ? screenshotAlt : null,
+      images: images.slice(0, MAX_IMAGES),
       tagIds,
     },
     fields,
@@ -181,7 +191,7 @@ function formValues(formData: FormData) {
   return {
     title: String(formData.get("title") ?? ""),
     body: String(formData.get("body") ?? ""),
-    screenshot_alt: String(formData.get("screenshot_alt") ?? ""),
+    image_alts: JSON.stringify(formData.getAll("image_alt").map(String)),
   };
 }
 
@@ -212,8 +222,6 @@ export async function createPost(_prev: FormState, formData: FormData): Promise<
       body: input.body,
       community_id: input.communityId,
       is_anonymous: input.isAnonymous,
-      screenshot_url: input.screenshotUrl,
-      screenshot_alt: input.screenshotAlt,
     })
     .select("id")
     .single();
@@ -224,6 +232,13 @@ export async function createPost(_prev: FormState, formData: FormData): Promise<
   const tagIds = await withParentTags(input.tagIds);
   if (tagIds.length) {
     await supabase.from("post_tags").insert(tagIds.map((tag_id) => ({ post_id: post.id, tag_id })));
+  }
+  if (input.images.length) {
+    const { error: imgErr } = await supabase
+      .from("post_images")
+      .insert(input.images.map((img, position) => ({ post_id: post.id, position, url: img.url, alt: img.alt })));
+    // The question is posted; only the pictures failed. Say so on the post rather than losing the question.
+    if (imgErr) redirect(`/posts/${post.id}?posted=1&images=failed`);
   }
   revalidatePath("/discover");
   revalidatePath("/");
@@ -242,6 +257,11 @@ export async function updatePost(_prev: FormState, formData: FormData): Promise<
   const supabase = await createClient();
   const { data: before } = await supabase.from("posts").select("screenshot_url").eq("id", postId).eq("author_id", userId).maybeSingle();
   if (!before) return { status: "error", message: "Only the person who asked can edit this post." };
+  const { data: oldImages, error: imagesReadError } = await supabase.from("post_images").select("url").eq("post_id", postId);
+  // If we can't see the current pictures, saving could lose them: change nothing.
+  if (imagesReadError) {
+    return { status: "error", message: "We couldn't load this post's pictures, so nothing was changed. Please try again in a moment.", values: formValues(formData) };
+  }
 
   const { error } = await supabase
     .from("posts")
@@ -250,8 +270,9 @@ export async function updatePost(_prev: FormState, formData: FormData): Promise<
       body: input.body,
       community_id: input.communityId,
       is_anonymous: input.isAnonymous,
-      screenshot_url: input.screenshotUrl,
-      screenshot_alt: input.screenshotAlt,
+      // Pictures now live in post_images; clear the old single-screenshot columns
+      screenshot_url: null,
+      screenshot_alt: null,
     })
     .eq("id", postId);
   if (error) return { status: "error", message: "Your changes didn't save. Please try again.", values: formValues(formData) };
@@ -265,11 +286,28 @@ export async function updatePost(_prev: FormState, formData: FormData): Promise<
   if (remove.length) await supabase.from("post_tags").delete().eq("post_id", postId).in("tag_id", remove);
   if (add.length) await supabase.from("post_tags").insert(add.map((tag_id) => ({ post_id: postId, tag_id })));
 
-  // Old screenshot replaced or removed: delete the file
-  if (before.screenshot_url && before.screenshot_url !== input.screenshotUrl) {
-    const path = before.screenshot_url.split("/storage/v1/object/public/screenshots/")[1];
-    if (path) await supabase.storage.from("screenshots").remove([decodeURIComponent(path)]);
+  // Replace pictures: clear the list, then save the new one in order
+  await supabase.from("post_images").delete().eq("post_id", postId);
+  if (input.images.length) {
+    const { error: imgErr } = await supabase
+      .from("post_images")
+      .insert(input.images.map((img, position) => ({ post_id: postId, position, url: img.url, alt: img.alt })));
+    if (imgErr) {
+      return {
+        status: "error",
+        message: "Your words were saved, but the pictures didn't. Please try saving again.",
+        values: formValues(formData),
+      };
+    }
   }
+
+  // Pictures that were removed: delete their files
+  const kept = new Set(input.images.map((img) => img.url));
+  const gone = [...(oldImages ?? []).map((r) => r.url), before.screenshot_url]
+    .filter((u): u is string => Boolean(u) && !kept.has(u as string))
+    .map(storagePath)
+    .filter((p): p is string => Boolean(p));
+  if (gone.length) await supabase.storage.from("screenshots").remove([...new Set(gone)]);
 
   revalidatePath(`/posts/${postId}`);
   revalidatePath("/discover");

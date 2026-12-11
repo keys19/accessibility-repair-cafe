@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getAllTags } from "@/lib/data";
-import { pageMain } from "@/components/ui/styles";
+import { PageHeader } from "@/components/ui/page-header";
+import { pageBody } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Insights" };
 
@@ -24,7 +25,6 @@ export default async function InsightsPage() {
   const solvedCount = solved.count ?? 0;
   const stats = [
     { label: "Questions asked", value: total },
-    { label: "Solved", value: solvedCount, note: total ? `${Math.round((solvedCount / total) * 100)}% of questions` : null },
     { label: "Waiting for a first reply", value: unanswered.count ?? 0 },
     { label: "Guides", value: guides.count ?? 0 },
     { label: "Groups", value: groups.count ?? 0 },
@@ -42,42 +42,65 @@ export default async function InsightsPage() {
   const max = top[0]?.n ?? 1;
 
   return (
-    <main id="main" tabIndex={-1} className={pageMain}>
-      <h1 className="text-display">Insights</h1>
-      <p className="mt-sm max-w-measure">
-        How Common Ground is doing, counted live from the site. Nothing here is estimated.
-      </p>
+    <main id="main" tabIndex={-1}>
+      <PageHeader
+        title="Insights"
+        lead="Curious how we're doing?"
+        summary={[
+          "Here's what people have been asking and how many problems we've fixed so far.",
+          "The numbers update as it happens.",
+        ]}
+      />
+      <div className={pageBody}>
 
-      <section aria-labelledby="numbers-title" className="mt-xl">
-        <h2 id="numbers-title" className="text-section">
-          In numbers
+      <section aria-labelledby="numbers-title">
+        <h2 id="numbers-title" className="section-title text-left">
+          So Far...
         </h2>
-        <dl className="mt-md grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-3">
+        <dl className="mt-lg grid grid-cols-1 gap-lg pr-[6px] pb-[6px] sm:grid-cols-2 lg:grid-cols-3">
+          <div className="notice-card notice-card-featured flex flex-col justify-center px-lg py-lg sm:col-span-2 lg:row-span-2">
+            <dt className="order-2 text-title">Solved</dt>
+            <dd className="notice-num order-1">
+              {total ? `${Math.round((solvedCount / total) * 100)}%` : solvedCount.toLocaleString("en-GB")}
+            </dd>
+            {total ? (
+              <dd className="order-3 mt-xs">
+                {solvedCount.toLocaleString("en-GB")} of {total.toLocaleString("en-GB")} {total === 1 ? "question" : "questions"}
+              </dd>
+            ) : null}
+          </div>
           {stats.map((s) => (
-            <div key={s.label} className="flex flex-col rounded-sm border border-hairline bg-card px-lg py-md">
+            <div key={s.label} className="notice-card flex flex-col px-lg py-md">
               <dt className="order-2 font-semibold">{s.label}</dt>
-              <dd className="order-1 text-display tabular-nums">{s.value.toLocaleString("en-GB")}</dd>
-              {s.note ? <dd className="order-3 text-soil">{s.note}</dd> : null}
+              <dd className="notice-num order-1">{s.value.toLocaleString("en-GB")}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <section aria-labelledby="topics-title" className="mt-xl max-w-measure">
-        <h2 id="topics-title" className="text-section">
-          Most asked about
+      <section aria-labelledby="topics-title" className="mt-2xl">
+        <h2 id="topics-title" className="section-title text-left">
+          Popular Topics
         </h2>
         {top.length ? (
-          <ol className="mt-md flex flex-col gap-sm">
+          <ol className="mt-lg flex flex-col gap-md pr-[6px]">
             {top.map(({ tag, n }) => (
-              <li key={tag.id}>
-                <div className="flex items-baseline justify-between gap-md">
-                  <Link href={`/discover?tag=${tag.id}`}>{tag.name}</Link>
-                  <span className="tabular-nums">{n.toLocaleString("en-GB")} {n === 1 ? "post" : "posts"}</span>
+              <li key={tag.id} className="flex flex-wrap items-center gap-x-md gap-y-xs">
+                <div className="relative flex h-11 min-w-0 flex-1 basis-full items-center rounded-full border-2 border-ink bg-wood-soft sm:basis-0">
+                  <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-full">
+                    <div className="bar-fill h-full min-w-10 rounded-r-full" style={{ width: `${(n / max) * 100}%` }} />
+                  </div>
+                  <Link
+                    href={`/discover?tag=${tag.id}`}
+                    className="relative flex h-full max-w-full items-center rounded-full px-md font-semibold text-ink no-underline hover:underline"
+                  >
+                    <span className="truncate">{tag.name}</span>
+                  </Link>
                 </div>
-                <div aria-hidden="true" className="mt-xs h-2 bg-wood-soft">
-                  <div className="h-full bg-cerulean" style={{ width: `${Math.max(4, (n / max) * 100)}%` }} />
-                </div>
+                <span className="tabular-nums sm:w-20 sm:text-right">
+                  <span className="sr-only">, </span>
+                  {n.toLocaleString("en-GB")} {n === 1 ? "post" : "posts"}
+                </span>
               </li>
             ))}
           </ol>
@@ -87,6 +110,7 @@ export default async function InsightsPage() {
           </p>
         )}
       </section>
+      </div>
     </main>
   );
 }

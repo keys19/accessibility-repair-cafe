@@ -82,6 +82,10 @@ export function FilterPanel({
   const live: Filters = useMemo(() => ({ ...filters, tags: selected, hide: hidden, status }), [filters, selected, hidden, status]);
   const matching = useMemo(() => applyFilters(candidates, live, tags).length, [candidates, live, tags]);
   const counts = useMemo(() => tagCounts(candidates, live, tags), [candidates, live, tags]);
+  const orderCounts = useMemo(
+    () => tagCounts(candidates, { ...filters, tags: [], hide: [], status: "all" }, tags),
+    [candidates, filters, tags],
+  );
   const sCounts = useMemo(() => statusCounts(candidates, live, tags), [candidates, live, tags]);
   const activeCount = filters.tags.length + filters.hide.length + (filters.status !== "all" ? 1 : 0);
   const pending =
@@ -186,7 +190,7 @@ export function FilterPanel({
         </h2>
         <div className="flex items-center gap-sm">
           {sheetOpen ? null : (
-            <Link href={discoverHref({ q: filters.q, sort: filters.sort }, action, extraParams)} className={btn.text}>
+            <Link href={discoverHref({ q: filters.q, sort: filters.sort }, action, extraParams)} className={btn.link}>
               Clear all
             </Link>
           )}
@@ -223,7 +227,7 @@ export function FilterPanel({
         // Tags with posts first; ones with none yet go to the end
         const roots = tags
           .filter((t) => t.kind === group.kind && !t.parent_id)
-          .sort((a, b) => Number((counts.get(a.id) ?? 0) === 0) - Number((counts.get(b.id) ?? 0) === 0));
+          .sort((a, b) => Number((orderCounts.get(a.id) ?? 0) === 0) - Number((orderCounts.get(b.id) ?? 0) === 0));
         if (!roots.length) return null;
         // Children show under their parent once it (or one of them) is ticked, or when searching
         const flat: { tag: FilterTag; depth: number }[] = [];
@@ -245,7 +249,7 @@ export function FilterPanel({
         const more = flat.length - visible.length;
         return (
           <fieldset key={group.kind} className="border-t border-hairline pt-md">
-            <legend className="float-left mb-xs w-full text-meta text-soil">{group.label}</legend>
+            <legend className="float-left mb-xs w-full font-semibold text-ink">{group.label}</legend>
             <div className="clear-both">{visible.map(({ tag, depth }) => renderOption(tag, depth))}</div>
             {!findLower && (more > 0 || expanded[group.kind]) ? (
               <button
@@ -262,7 +266,7 @@ export function FilterPanel({
       })}
 
       <fieldset className="border-t border-hairline pt-md">
-        <legend className="float-left mb-xs w-full text-meta text-soil">Status</legend>
+        <legend className="float-left mb-xs w-full font-semibold text-ink">Status</legend>
         <div className="clear-both">
           {statuses.map(({ value, label }) => (
             <label key={value} className="-mx-sm flex min-h-target cursor-pointer items-center gap-sm rounded-sm px-sm transition-colors duration-150 hover:bg-wood">
@@ -416,7 +420,7 @@ export function FilterPanel({
         aria-labelledby={sheetOpen ? titleId : undefined}
         className={
           sheetOpen
-            ? "fixed inset-0 z-50 overflow-y-auto bg-wood-soft px-lg pt-lg lg:static"
+            ? "cg-arrive fixed inset-0 z-50 overflow-y-auto bg-wood-soft px-lg pt-lg lg:static"
             : "hidden rounded-sm bg-wood-soft p-lg lg:block"
         }
       >

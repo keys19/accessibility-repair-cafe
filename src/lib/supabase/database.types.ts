@@ -299,6 +299,49 @@ export type Database = {
           },
         ]
       }
+      post_images: {
+        Row: {
+          alt: string
+          created_at: string
+          id: string
+          position: number
+          post_id: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          alt: string
+          created_at?: string
+          id?: string
+          position: number
+          post_id: string
+          url: string
+        }
+        Update: {
+          alt?: string
+          created_at?: string
+          id?: string
+          position?: number
+          post_id?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_images_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_images_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       post_tags: {
         Row: {
           post_id: string
@@ -806,6 +849,7 @@ export type Database = {
           community_id: string | null
           created_at: string | null
           id: string | null
+          images: Json | null
           is_anonymous: boolean | null
           is_mine: boolean | null
           screenshot_alt: string | null

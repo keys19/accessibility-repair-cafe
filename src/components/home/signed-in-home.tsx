@@ -8,8 +8,9 @@ import type { CurrentProfile } from "@/lib/auth";
 import { PostCard, rowList } from "@/components/posts/post-card";
 import { StatusBadge } from "@/components/posts/badges";
 import { IconBookmark, IconEdit, IconUp, IconPlus } from "@/components/ui/icons";
+import { PageHeader } from "@/components/ui/page-header";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { btn, emptyState, tab as tabStyle, tabItem, tabList } from "@/components/ui/styles";
+import { btn, emptyState, tab as tabStyle, tabItem, tabList, pageBody } from "@/components/ui/styles";
 
 const TABS = [
   { value: "latest", label: "Latest" },
@@ -96,22 +97,24 @@ export async function SignedInHome({ profile, tab, limit }: { profile: CurrentPr
   const tabHref = (t: TabKey) => (t === "latest" ? "/" : `/?tab=${t}`);
 
   return (
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-site px-md py-xl sm:px-lg">
+    <main id="main" tabIndex={-1}>
+      <PageHeader
+        title={profile.display_name?.trim() ? `Welcome back, ${profile.display_name.trim()}!` : "Welcome back!"}
+        summary={[
+          groupIds.length
+            ? totalNew
+              ? `${plural(totalNew, "new post")} since your last visit`
+              : "No new posts since your last visit"
+            : "Join a group to see its posts here first.",
+        ]}
+      />
+      <div className={pageBody}>
       <div className="grid gap-xl lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_300px]">
         {/* Feed (first in reading order) */}
         <section aria-labelledby="feed-title" className="flex flex-col gap-md lg:col-start-2 lg:row-start-1">
-          <div>
-            <h1 id="feed-title" className="text-display">
-              {groupIds.length ? "From your groups" : "Latest from everyone"}
-            </h1>
-            <p className="mt-xs text-soil">
-              {groupIds.length
-                ? totalNew
-                  ? `${plural(totalNew, "new post")} since your last visit`
-                  : "No new posts since your last visit"
-                : "Join a group to see its posts here first."}
-            </p>
-          </div>
+          <h2 id="feed-title" className="text-section">
+            {groupIds.length ? "From your groups" : "Latest from everyone"}
+          </h2>
           <nav aria-label="Feed">
             <ul className={tabList}>
               {TABS.map((t) => (
@@ -271,6 +274,7 @@ export async function SignedInHome({ profile, tab, limit }: { profile: CurrentPr
             </section>
           ) : null}
         </aside>
+      </div>
       </div>
     </main>
   );
